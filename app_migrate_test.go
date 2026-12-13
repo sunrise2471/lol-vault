@@ -1,10 +1,14 @@
 package main
 
 import (
-	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
+
+	"golang.org/x/sys/windows"
 )
 
 func writeFile(t *testing.T, path, body string) {
@@ -112,18 +116,100 @@ func TestAppDataDirUsesLegacyPathOnMigrationFailure(t *testing.T) {
 	}
 }
 
-func TestStartupMigratesLegacyData(t *testing.T) {
+func TestMigrateDataDirCopiesLegacyData(t *testing.T) {
 	base := t.TempDir()
 	t.Setenv("AppData", base)
 	writeFile(t, filepath.Join(base, legacyAppDataDirName, "snapshots", "old.lvs"), "snapshot")
 
 	app := &App{}
-	app.startup(context.Background())
+	app.migrateDataDir()
 
 	if _, err := os.Stat(filepath.Join(base, appDataDirName, "snapshots", "old.lvs")); err != nil {
-		t.Fatalf("startup did not migrate legacy data: %v", err)
+		t.Fatalf("migrateDataDir did not copy legacy data: %v", err)
 	}
 	if app.legacyDataDir {
-		t.Fatal("startup marked migration as failed")
+		t.Fatal("migrateDataDir marked migration as failed")
+	}
+}
+
+func TestMigrateDataDirFallsBackWhenCopyFails(t *testing.T) {
+	base := t.TempDir()
+	t.Setenv("AppData", base)
+	locked := filepath.Join(base, legacyAppDataDirName, "locked.bin")
+	writeFile(t, locked, "locked")
+
+	// Open with no sharing so copyTree's os.ReadFile fails with a sharing
+	// violation, the same failure mode as a client holding a file open.
+	name, err := windows.UTF16PtrFromString(locked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handle, err := windows.CreateFile(name, windows.GENERIC_READ, 0, nil, windows.OPEN_EXISTING, windows.FILE_ATTRIBUTE_NORMAL, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer windows.CloseHandle(handle)
+
+	app := &App{}
+	app.migrateDataDir()
+
+	if !app.legacyDataDir {
+		t.Fatal("want legacy fallback when a file cannot be copied")
+	}
+	if got := filepath.Base(app.appDataDir()); got != legacyAppDataDirName {
+		t.Fatalf("appDataDir = %q, want %q", got, legacyAppDataDirName)
+	}
+	if _, err := os.Stat(filepath.Join(base, appDataDirName)); !os.IsNotExist(err) {
+		t.Fatalf("new directory must not exist after a failed copy: %v", err)
+	}
+	entries, err := os.ReadDir(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".lolvault-migrate-") {
+			t.Fatalf("leftover temp directory %q", e.Name())
+		}
+	}
+}
+
+func TestMigrateLegacyDataDirRewritesStatePaths(t *testing.T) {
+	base := t.TempDir()
+	oldDir := filepath.Join(base, legacyAppDataDirName)
+	newDir := filepath.Join(base, appDataDirName)
+	oldSnapshot := filepath.Join(oldDir, "snapshots", "a.lvs")
+	writeFile(t, oldSnapshot, "snapshot")
+	writeFile(t, filepath.Join(oldDir, stateFileName), `{"lastApplied":`+strconv.Quote(oldSnapshot)+`}`)
+	writeFile(t, filepath.Join(oldDir, sharesFileName),
+		`{"shares":[{"id":"01abc","url":"https://example.test/s/01abc","token":"secret","snapshotPath":`+
+			strconv.Quote(oldSnapshot)+`,"createdAt":"2026-12-13T00:00:00Z"}]}`)
+
+	if err := migrateLegacyDataDir(base); err != nil {
+		t.Fatal(err)
+	}
+
+	want := filepath.Join(newDir, "snapshots", "a.lvs")
+	var st localState
+	data, err := os.ReadFile(filepath.Join(newDir, stateFileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &st); err != nil {
+		t.Fatal(err)
+	}
+	if st.LastApplied != want {
+		t.Fatalf("lastApplied = %q, want %q", st.LastApplied, want)
+	}
+
+	var shares shareState
+	data, err = os.ReadFile(filepath.Join(newDir, sharesFileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &shares); err != nil {
+		t.Fatal(err)
+	}
+	if len(shares.Shares) != 1 || shares.Shares[0].SnapshotPath != want {
+		t.Fatalf("shares = %+v, want snapshotPath %q", shares.Shares, want)
 	}
 }

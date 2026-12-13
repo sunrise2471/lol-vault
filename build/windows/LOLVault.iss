@@ -14,6 +14,7 @@ AppComments=英雄联盟设置快照工具（非官方）
 ; LoadoutVault lands in the same folder (Inno reuses the previous app dir).
 DefaultDirName={localappdata}\Programs\LoadoutVault
 DefaultGroupName={#MyAppName}
+UsePreviousGroup=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\..\dist
@@ -31,6 +32,7 @@ VersionInfoVersion=0.6.0.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoDescription={#MyAppName} 安装程序
+VersionInfoOriginalFileName=LOLVault-{#MyAppVersion}-Setup.exe
 
 [Languages]
 Name: "chinesesimplified"; MessagesFile: "{#SourcePath}\ChineseSimplified.isl"
@@ -41,9 +43,11 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 [InstallDelete]
 ; Remove the pre-rename executable from the shared install directory.
 Type: files; Name: "{app}\LoadoutVault.exe"
-; An in-place upgrade reuses the old Start Menu group (UsePreviousGroup), so
-; the old shortcut would be left pointing at the deleted exe.
-Type: files; Name: "{group}\LoadoutVault.lnk"
+; The upgrade uses a new Start Menu group (UsePreviousGroup=no); remove the
+; old shortcuts so they cannot point at the deleted exe. The old group is left
+; as an empty folder, which Windows does not show.
+Type: files; Name: "{userprograms}\LoadoutVault\LoadoutVault.lnk"
+Type: files; Name: "{userprograms}\LoadoutVault\使用说明.lnk"
 Type: files; Name: "{autodesktop}\LoadoutVault.lnk"
 
 [Files]

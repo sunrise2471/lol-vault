@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -177,13 +178,23 @@ const (
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
-	if base, err := os.UserConfigDir(); err == nil && base != "" {
-		if err := migrateLegacyDataDir(base); err != nil {
-			a.legacyDataDir = true
-			a.logf("migrate %s: %v", legacyAppDataDirName, err)
-		}
-	}
 	_ = os.MkdirAll(a.snapshotsDir(), 0o755)
+}
+
+// migrateDataDir runs synchronously from main, before wails.Run starts the
+// WebView. Wails invokes OnStartup on a goroutine after navigation has begun,
+// so a binding could read the library before a migration started there, and an
+// early write (log, new snapshot) would make the "new directory has content"
+// check skip the migration permanently.
+func (a *App) migrateDataDir() {
+	base, err := os.UserConfigDir()
+	if err != nil || base == "" {
+		return
+	}
+	if err := migrateLegacyDataDir(base); err != nil {
+		a.legacyDataDir = true
+		a.logf("migrate %s: %v", legacyAppDataDirName, err)
+	}
 }
 
 func (a *App) appDataDir() string {
@@ -231,7 +242,54 @@ func migrateLegacyDataDir(base string) error {
 	if err := os.Remove(newDir); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	return os.Rename(tmpDir, newDir)
+	if err := os.Rename(tmpDir, newDir); err != nil {
+		return err
+	}
+	rewriteMigratedPaths(oldDir, newDir)
+	return nil
+}
+
+// rewriteMigratedPaths fixes the absolute snapshot paths inside state.json and
+// shares.json after the library moved. Without this the migrated files still
+// point at %APPDATA%\LoadoutVault: lastApplied would be rejected and snapshots
+// would no longer be recognized as already shared (so delete protection and
+// revoke discovery would be lost).
+func rewriteMigratedPaths(oldDir, newDir string) {
+	oldPrefix := strings.ToLower(filepath.Clean(oldDir) + string(os.PathSeparator))
+	newPrefix := filepath.Clean(newDir) + string(os.PathSeparator)
+	rewrite := func(path string) string {
+		clean := filepath.Clean(path)
+		if strings.HasPrefix(strings.ToLower(clean), oldPrefix) {
+			return newPrefix + clean[len(oldPrefix):]
+		}
+		return path
+	}
+
+	statePath := filepath.Join(newDir, stateFileName)
+	if data, err := os.ReadFile(statePath); err == nil {
+		var st localState
+		if json.Unmarshal(data, &st) == nil && st.LastApplied != "" {
+			st.LastApplied = rewrite(st.LastApplied)
+			_ = writeJSONAtomic(statePath, st, 0o600)
+		}
+	}
+	sharesPath := filepath.Join(newDir, sharesFileName)
+	if data, err := os.ReadFile(sharesPath); err == nil {
+		var st shareState
+		if json.Unmarshal(data, &st) == nil {
+			changed := false
+			for i := range st.Shares {
+				next := rewrite(st.Shares[i].SnapshotPath)
+				if next != st.Shares[i].SnapshotPath {
+					st.Shares[i].SnapshotPath = next
+					changed = true
+				}
+			}
+			if changed {
+				_ = writeJSONAtomic(sharesPath, st, 0o600)
+			}
+		}
+	}
 }
 
 // copyTree copies regular files and directories. It skips anything that is

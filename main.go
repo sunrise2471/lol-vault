@@ -19,6 +19,9 @@ const appVersion = "0.6.0"
 
 func main() {
 	app := NewApp()
+	// Must finish before the WebView starts: OnStartup runs on a goroutine
+	// after navigation begins, so the frontend could read the library first.
+	app.migrateDataDir()
 	err := wails.Run(&options.App{
 		Title:            "LOLVault",
 		Width:            1120,

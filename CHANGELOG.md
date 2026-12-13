@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1 — 2026-12-14
+
+- **两端视觉提亮**：桌面端与网站统一换成中深墨蓝底（`#151E2B`）与暖白字（`#F2ECDF`），黄铜 `#D8B876` 仍只标记写入、选中与主操作。两套重复的 `:root` 收口为唯一 token 源，键帽与彩蛋色值也改为引用 token，旧色值零残留。
+- **字体层级**：中文标题改宋体系 400 字重（Cinzel 仍只做拉丁字标），正文升到 15px/1.7，全端最小字号 12px；状态栏的 middle-dot 分隔改成逗号。
+- **客户端**：计划摘要做成黄铜左边框铭牌，首数字 32px；禁用态改为填充、文字、光标三通道；应用壳改为 `overflow-x: clip`。
+- **网站**：首屏去掉 eyebrow 直入引文，主按钮 44px，卡兹克原画透明度提到 `.34`；去掉 `100vw` 全宽渐变写法，改用 body 背景渐变。
+- **质量门**：Hallmark 两端 `0 FAIL / 0 WARN / 0 REFLEX`，两轮独立审查结论 `ship`；`go test ./...` 与 `node --test tests/*.test.mjs` 全绿。
+
 ## 0.6.0 — 2026-12-13
 
 - **产品改名 LOLVault**：LoadoutVault 这个名字看不出和英雄联盟的关系，0.6.0 起统一改为 LOLVault。窗口标题、exe（`LOLVault.exe`）、安装包（`LOLVault-<版本>-Setup.exe` / `LOLVault-win64.zip`）、网站品牌与下载链接、README、使用说明同步；快照格式 `.lvs`、CLI 命令 `lvault` 与设置合并逻辑不变。

@@ -1,6 +1,8 @@
+/* Hallmark · checked: 2026-12-14 · genre: modern-minimal (inferred) · built: the project · redesign: polish · v2.0.0 */
 /* LOLVault gallery theme — layered over styles.css.
    Neutral ink surfaces, one gold accent on the primary action and the ruler
-   cursor, Cinzel only for the wordmark and the hero quote. The richness lives
+   cursor, Cinzel for the Latin wordmark and a CJK serif for the hero quote
+   and headings. The richness lives
    in the snapshot card: real bindings drawn as keycaps and the three sliders
    drawn as rulers. */
 
@@ -12,29 +14,47 @@
   font-display: swap;
 }
 
+/* Single token source. styles.css is structure only: no colour, face or
+   radius is declared there, so a palette change lands in exactly one place. */
 :root {
-  --bg: #060B12;
-  --surface: #0B1420;
-  --surface-2: #101B29;
-  --surface-3: #0A121D;
-  --accent-soft: rgba(200, 170, 110, 0.55);
-  --plate-shadow: rgba(0, 0, 0, 0.38);
-  --panel-shadow: rgba(0, 0, 0, 0.5);
-  --bevel-soft: rgba(237, 230, 214, 0.04);
-  --bevel-top: rgba(255, 255, 255, 0.22);
-  --bevel-bottom: rgba(0, 0, 0, 0.18);
-  --ink: #EDE6D6;
-  --ink-2: #C6BFB1;
-  --muted: #8E9AA8;
-  --border: rgba(237, 230, 214, 0.10);
-  --border-strong: rgba(237, 230, 214, 0.20);
-  --control-border: rgba(237, 230, 214, 0.38);
-  --accent: #C8AA6E;
-  --accent-hover: #E4CB93;
-  --accent-tint: rgba(200, 170, 110, 0.12);
-  --accent-border: rgba(200, 170, 110, 0.40);
-  --hairline: rgba(237, 230, 214, 0.07);
-  --display: "Cinzel", "Noto Serif SC", "STZhongsong", "SimSun", serif;
+  color-scheme: dark;
+  --bg: #151E2B;
+  --topbar: #121A26;
+  --surface: #1D2938;
+  --surface-2: #243244;
+  --surface-3: #101823;
+  --hero-top: #1A2431;
+  --ink: #F2ECDF;
+  --ink-2: #D3CBBB;
+  --muted: #A6B2C0;
+  --border: rgba(242, 236, 223, 0.13);
+  --border-strong: rgba(242, 236, 223, 0.24);
+  --control-border: rgba(242, 236, 223, 0.36);
+  --accent: #D8B876;
+  --accent-hover: #EBCF92;
+  --on-accent: #151E2B;
+  --accent-soft: rgba(216, 184, 118, 0.62);
+  --accent-tint: rgba(216, 184, 118, 0.13);
+  --accent-border: rgba(216, 184, 118, 0.42);
+  --selection: rgba(216, 184, 118, 0.16);
+  --danger: #E58C7C;
+  --warning-bg: #2A2114;
+  --hairline: rgba(242, 236, 223, 0.09);
+  --overlay: rgba(10, 15, 22, 0.72);
+  --plate-shadow: rgba(0, 0, 0, 0.34);
+  --panel-shadow: rgba(0, 0, 0, 0.42);
+  --shadow: rgba(0, 0, 0, 0.42);
+  --bevel-soft: rgba(242, 236, 223, 0.06);
+  --bevel-top: rgba(255, 255, 255, 0.18);
+  --bevel-bottom: rgba(0, 0, 0, 0.16);
+  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+  --sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --display: "Cinzel", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --mask-solid: #000;
+  --danger-border: rgba(229, 140, 124, 0.42);
+  --egg-blue: #00AEEC;
+  --egg-blue-hover: #3EC9FF;
+  --egg-surface: rgba(10, 15, 22, 0.72);
 }
 
 body { background: var(--bg); }
@@ -42,7 +62,7 @@ body { background: var(--bg); }
 /* top bar */
 .topbar {
   height: 60px;
-  background: #080F18;
+  background: var(--topbar);
   border-bottom: 1px solid var(--border);
 }
 .mark { width: 23px; height: 23px; color: var(--accent); }
@@ -59,38 +79,27 @@ body { background: var(--bg); }
 .hero {
   position: relative;
   isolation: isolate;
-  padding: 72px 0 60px;
+  padding: 56px 0 56px;
   grid-template-columns: minmax(0, 1.02fr) minmax(320px, 0.98fr);
   gap: 48px;
 }
-.hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100vw;
-  background: linear-gradient(180deg, #081019 0%, #060B12 78%);
-}
 .hero h1.hero-quote {
   font-family: var(--display);
-  font-weight: 600;
-  /* CJK fallbacks (SimSun and friends) have no 600, and a synthetic bold
-     smears their strokes at this size. Cinzel is declared 400-900, so its
-     glyphs are unaffected. */
+  /* Weight 400 is deliberate: Cinzel's Latin glyphs are declared 400-900,
+     but the CJK serif fallback has no 600 and synthetic bold smears it. */
+  font-weight: 400;
   font-synthesis: none;
-  font-size: clamp(36px, 5.2vw, 56px);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-  color: #F2E9D8;
+  font-size: clamp(40px, 5.6vw, 60px);
+  line-height: 1.18;
+  letter-spacing: 0.015em;
+  color: var(--ink);
 }
 .hero-quote .quote-mark { color: var(--accent); }
-.quote-by { color: var(--muted); letter-spacing: 0; font-size: 11px; margin-top: 14px; }
-.hero-body { color: var(--ink-2); font-size: 15px; }
-.hero .notice { color: var(--muted); }
+.quote-by { color: var(--accent); letter-spacing: 0; font-size: 12px; margin-top: 14px; }
+.hero-body { color: var(--ink-2); font-size: 16px; line-height: 1.75; }
+.hero .notice { color: var(--muted); font-size: 13px; }
 .hero-actions { margin-top: 26px; }
+.hero-actions .btn { height: 44px; padding: 0 18px; }
 
 /* hero card: one snapshot, drawn from real data */
 .hero-card {
@@ -109,7 +118,7 @@ body { background: var(--bg); }
 .hero-head-text { min-width: 0; }
 .hero-kicker {
   margin: 0 0 1px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -141,7 +150,7 @@ body { background: var(--bg); }
 .role-seal-sm img { width: 15px; height: 15px; }
 .role-seal-sm::after { inset: 2px; }
 
-.hero-card-meta { color: var(--muted); font-size: 11px; letter-spacing: 0; }
+.hero-card-meta { color: var(--muted); font-size: 12px; letter-spacing: 0; }
 
 /* tags */
 .tag {
@@ -156,7 +165,7 @@ body { background: var(--bg); }
 /* filters */
 .filters { border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
 .filter-label, .select-wrap span {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -210,11 +219,11 @@ body { background: var(--bg); }
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.stat-label { font-size: 11px; letter-spacing: 0; }
+.stat-label { font-size: 12px; letter-spacing: 0; }
 .card-meta { color: var(--muted); }
 
 /* buttons */
-.btn { border-radius: 3px; background: #0C1522; border-color: var(--control-border); }
+.btn { border-radius: 3px; background: var(--surface); border-color: var(--control-border); }
 /* .btn-quiet has to outrank the .btn background above, otherwise a secondary
    action renders with the same weight as the primary one. */
 .btn.btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
@@ -223,7 +232,7 @@ body { background: var(--bg); }
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #11161D;
+  color: var(--on-accent);
 }
 .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
@@ -234,7 +243,12 @@ body { background: var(--bg); }
   background: var(--surface);
   box-shadow: 0 24px 56px var(--panel-shadow);
 }
-.detail-head h2 { font-family: var(--sans); font-weight: 600; color: #F2E9D8; }
+.detail-head h2 {
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--ink);
+}
 .detail-meta { display: grid; gap: 2px; }
 .meta-row {
   display: flex;
@@ -277,7 +291,6 @@ body { background: var(--bg); }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding: 44px 0 34px; }
-  .hero::before { background: linear-gradient(180deg, #081019 0%, #060B12 82%); }
 }
 
 @media (max-width: 640px) {
@@ -285,7 +298,6 @@ body { background: var(--bg); }
   .role-chip { height: 44px; }
   .hero { padding-top: 34px; }
   .hero h1.hero-quote { font-size: clamp(32px, 9vw, 42px); }
-  .hero::before { background: linear-gradient(180deg, #081019 0%, #060B12 84%); }
 }
 
 .upload-progress { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); }
@@ -299,16 +311,21 @@ body { background: var(--bg); }
 }
 
 /* disabled controls must not look clickable */
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
 .btn:disabled:hover, .btn[aria-disabled="true"]:hover {
-  background: #0C1522;
+  background: var(--surface);
   border-color: var(--control-border);
   color: var(--ink);
 }
 .btn-primary:disabled:hover, .btn-primary[aria-disabled="true"]:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #11161D;
+  color: var(--on-accent);
 }
 /* ---- hextech plate pass ------------------------------------------------
    The site is a vault ledger, not a poster: one brass-framed plate per
@@ -323,16 +340,9 @@ body { background: var(--bg); }
   box-sizing: content-box;
 }
 
-/* a factual docket line above the quote names what the page is; .hero-kicker
-   is the separate small label inside the snapshot card */
-.hero-eyebrow {
-  margin: 0 0 18px;
-  font-size: 12px;
-  color: var(--muted);
-}
 .quote-by {
   margin-top: 14px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--accent);
 }
 
@@ -351,9 +361,9 @@ body { background: var(--bg); }
   inset: 0;
   z-index: -1;
   background: url("assets/khazix-splash.jpg") center 16% / cover no-repeat;
-  opacity: 0.26;
-  -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 62%);
-  mask-image: linear-gradient(90deg, transparent 8%, #000 62%);
+  opacity: 0.34;
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, var(--mask-solid) 62%);
+  mask-image: linear-gradient(90deg, transparent 8%, var(--mask-solid) 62%);
   pointer-events: none;
 }
 .hero-card::after,
@@ -377,7 +387,7 @@ body { background: var(--bg); }
   content: "01";
   margin-left: auto;
   align-self: flex-start;
-  font: 11px/1 var(--mono);
+  font: 12px/1 var(--mono);
   color: var(--muted);
 }
 
@@ -399,7 +409,7 @@ body { background: var(--bg); }
   font-weight: 500;
   color: var(--ink-2);
 }
-.hero-card .ruler:not(:first-child) .ruler-name { font-size: 11px; color: var(--muted); }
+.hero-card .ruler:not(:first-child) .ruler-name { font-size: 12px; color: var(--muted); }
 .hero-card-meta {
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
@@ -423,7 +433,7 @@ body { background: var(--bg); }
 }
 .grid-head .count {
   padding: 0;
-  font: 11px/1.4 var(--mono);
+  font: 12px/1.4 var(--mono);
   color: var(--muted);
 }
 .grid-head .count:empty { display: none; }
@@ -440,7 +450,7 @@ body { background: var(--bg); }
   position: absolute;
   top: 12px;
   right: 14px;
-  font: 11px/1 var(--mono);
+  font: 12px/1 var(--mono);
   color: var(--muted);
   opacity: 0.75;
 }
@@ -456,7 +466,7 @@ body { background: var(--bg); }
   font-weight: 500;
   color: var(--ink-2);
 }
-.card .card-stats .stat-label { font-size: 11px; }
+.card .card-stats .stat-label { font-size: 12px; }
 
 /* angular controls, quiet bevels */
 .role-chip { border-radius: 2px; }
@@ -508,7 +518,7 @@ body { background: var(--bg); }
 details[open] > summary::before { transform: rotate(90deg); }
 .full-settings summary:focus-visible,
 .upload-revoke summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.footer-credit { font-size: 11px; color: var(--muted); }
+.footer-credit { font-size: 12px; color: var(--muted); }
 
 @media (max-width: 860px) {
   .grid-head { padding-top: 16px; }

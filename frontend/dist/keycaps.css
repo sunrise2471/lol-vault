@@ -1,18 +1,19 @@
+/* Hallmark · checked: 2026-12-14 · genre: modern-minimal (inferred) · shape: app screen · built: the project · redesign: polish · v2.0.0 */
 /* LOLVault details — layered over theme.css.
    Three things the product actually reads and writes, drawn as the game shows
    them: keycaps for input.ini bindings, a ruler for the 0-100 sliders, and a
    client state lamp. Chrome stays neutral; the gold only marks what changed. */
 
 :root {
-  --cap-face: #131C28;
-  --cap-edge: rgba(200, 170, 110, 0.34);
-  --cap-ink: #E9DFC8;
-  --cap-shadow: rgba(0, 0, 0, 0.55);
-  --ruler-track: rgba(200, 170, 110, 0.14);
-  --ruler-tick: rgba(200, 170, 110, 0.4);
-  --lamp-running: #7BC49A;
-  --lamp-stopped: #5E6B7A;
-  --lamp-unknown: #C8AA6E;
+  --cap-face: var(--surface);
+  --cap-edge: var(--accent-border);
+  --cap-ink: var(--ink);
+  --cap-shadow: var(--shadow);
+  --ruler-track: var(--selection);
+  --ruler-tick: var(--accent-border);
+  --lamp-running: var(--success);
+  --lamp-stopped: var(--muted);
+  --lamp-unknown: var(--accent);
 }
 
 /* ---- keycaps ---------------------------------------------------------- */
@@ -29,7 +30,7 @@
   border-radius: 4px;
   background: var(--cap-face);
   color: var(--cap-ink);
-  font: 600 11px/1 var(--mono);
+  font: 600 12px/1 var(--mono);
   letter-spacing: 0;
   white-space: nowrap;
   vertical-align: middle;
@@ -37,7 +38,7 @@
 
 .keycap.is-wide { min-width: 34px; }
 .keycap.is-mouse { min-width: 30px; font-family: var(--sans); font-weight: 500; }
-.keycap.is-add { border-color: var(--accent); color: #F4E8CD; }
+.keycap.is-add { border-color: var(--accent); color: var(--ink); }
 .keycap.is-drop { border-color: transparent; background: transparent; color: var(--muted); border-bottom-width: 1px; }
 
 .keycap-row {
@@ -95,7 +96,7 @@
 .ruler-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: rgba(200, 170, 110, 0.42);
+  background: var(--accent-border);
   border-radius: 3px;
 }
 
@@ -113,14 +114,14 @@
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  font: 11px/1 var(--mono);
+  font: 12px/1 var(--mono);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
 .ruler-note {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -138,7 +139,7 @@
   padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: 11px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-2);
   white-space: nowrap;
 }

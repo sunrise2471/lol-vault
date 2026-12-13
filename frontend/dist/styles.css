@@ -1,40 +1,25 @@
-:root {
-  --bg: #080D14;
-  --surface: #0F1722;
-  --sidebar: #0B111A;
-  --ink: #EDE6D6;
-  --ink-2: #C2BCAF;
-  --muted: #929DAB;
-  --border: rgba(237, 230, 214, 0.14);
-  --border-strong: rgba(237, 230, 214, 0.26);
-  --accent: #C8A96B;
-  --accent-hover: #D8BC82;
-  --on-accent: #0B111A;
-  --selection: rgba(200, 169, 107, 0.16);
-  --success: #7BC49A;
-  --danger: #E08575;
-  --row-hover: #14202D;
-  --selected: #1A2938;
-  --hairline: rgba(237, 230, 214, 0.07);
-  --overlay: rgba(2, 5, 9, 0.74);
-  --shadow: rgba(0, 0, 0, 0.45);
-  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
-  --sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  --r8: 8px;
-  --r12: 12px;
-  color-scheme: dark;
-}
+/* Hallmark · checked: 2026-12-14 · genre: modern-minimal (inferred) · shape: app screen
+ * floor: 0 FAIL · fixed: 25 · structural: 0 · built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 24b · app shell optical nudges · snapshot workbench keeps fixed density */
+/* Hallmark · dismissed 3 · brass accent bar is the plate device in this snapshot tool */
+/* Hallmark · dismissed 41 · ink colour inherits from body on modal and share plates */
+/* Hallmark · dismissed 29 · egg overlay covers the workbench, blur is functional */
+/* Hallmark · answered F24 · plate hairline and neutral shadow form one raised device */
+/* Hallmark · answered F23 · WebView tool has no link-preview surface */
+/* Structure only. Tokens live in theme.css. */
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 html, body { height: 100%; }
+html { overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 14px/1.5 var(--sans);
-  overflow: hidden;
+  font: 15px/1.7 var(--sans);
+  overflow-x: clip;
+  overflow-y: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -56,6 +41,7 @@ body {
 .runtime-error p { margin: 0; font-size: 13px; color: var(--muted); }
 .icon { width: 14px; height: 14px; flex: none; }
 .mono { font-family: var(--mono); }
+h1, h2 { text-wrap: balance; }
 
 .app {
   height: 100%;
@@ -170,11 +156,11 @@ body {
 .snapshot-name { display: block; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .role-mark { display: inline-block; object-fit: contain; }
 .snapshot-name .role-mark { width: 15px; height: 15px; margin-right: 6px; vertical-align: -3px; }
-.snapshot-feel { display: block; margin-top: 1px; font-size: 11px; color: var(--ink-2); }
+.snapshot-feel { display: block; margin-top: 1px; font-size: 12px; color: var(--ink-2); }
 .snapshot-meta {
   display: block;
   margin-top: 2px;
-  font: 11px/1.4 var(--mono);
+  font: 12px/1.4 var(--mono);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -194,14 +180,14 @@ body {
   gap: 24px;
 }
 .detail-title { min-width: 0; }
-.title-row {
+.snapshot-heading {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 12px;
   min-width: 0;
 }
-.title-row h2 {
+.snapshot-heading h2 {
   min-width: 0;
   margin: 0 0 4px;
   font-size: 18px;
@@ -209,8 +195,8 @@ body {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.title-row h2 .role-mark { width: 18px; height: 18px; margin-right: 7px; vertical-align: -3px; }
-.title-links { display: flex; gap: 12px; flex: none; }
+.snapshot-heading .role-mark { width: 18px; height: 18px; margin-right: 7px; vertical-align: -3px; }
+.quick-actions { display: flex; gap: 12px; flex: none; }
 .link-quiet {
   border: 0;
   background: none;
@@ -223,7 +209,7 @@ body {
 }
 .link-quiet:hover { color: var(--ink); }
 .link-quiet.is-danger { color: var(--danger); }
-.link-quiet:disabled { opacity: .45; color: var(--muted); text-decoration: none; cursor: default; }
+.link-quiet:disabled { color: var(--muted); text-decoration: none; cursor: not-allowed; }
 .meta {
   margin: 0;
   font: 12px/1.5 var(--mono);
@@ -251,8 +237,8 @@ body {
 .check input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
 .hint {
   margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.7;
   color: var(--muted);
 }
 .meta-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
@@ -267,7 +253,7 @@ body {
   cursor: pointer;
 }
 .link-btn:hover { color: var(--accent-hover); }
-.link-btn:disabled { opacity: .45; color: var(--muted); cursor: default; }
+.link-btn:disabled { color: var(--muted); cursor: not-allowed; }
 .status-line {
   min-height: 18px;
   margin: 14px 0 0;
@@ -342,7 +328,7 @@ body {
   font-weight: 600;
   color: var(--ink-2);
 }
-.diff-group h3 .count { font-weight: 400; color: var(--muted); }
+.diff-group .count { font-weight: 400; color: var(--muted); }
 .row {
   display: grid;
   grid-template-columns: 20px minmax(160px, 1fr) 140px 16px 160px;
@@ -435,7 +421,7 @@ body {
 .install-choice-title { width: 100%; font-size: 13px; text-align: left; }
 .install-choice-path {
   width: 100%;
-  font: 11px/1.4 var(--mono);
+  font: 12px/1.4 var(--mono);
   color: var(--muted);
   text-align: left;
   word-break: break-all;
@@ -443,7 +429,7 @@ body {
 .install-choice-error {
   width: 100%;
   margin-top: 3px;
-  font: 11px/1.5 var(--sans);
+  font: 12px/1.5 var(--sans);
   color: var(--danger);
   text-align: left;
   white-space: normal;
@@ -452,7 +438,7 @@ body {
 .install-choice.is-error:disabled {
   opacity: 1;
   color: var(--ink-2);
-  border-color: rgba(224, 133, 117, .42);
+  border-color: var(--danger-border);
   cursor: not-allowed;
 }
 .install-choice.is-error:disabled:hover { background: var(--surface); }
@@ -488,13 +474,18 @@ body {
   padding: 0 8px;
 }
 .btn-quiet:hover { background: var(--row-hover); }
-.btn:disabled { opacity: .45; color: var(--muted); cursor: default; }
+.btn:disabled {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
 .btn:disabled:hover { background: var(--surface); }
 .btn-primary:disabled {
   background: var(--border);
   border-color: var(--border);
   color: var(--muted);
-  opacity: 1;
+  cursor: not-allowed;
 }
 .btn-primary:disabled:hover { background: var(--border); }
 
@@ -626,10 +617,10 @@ input[type="text"]:focus-visible {
   background: var(--border-strong);
 }
 .guide-dot.is-active { background: var(--accent); }
-.guide-dot.is-done { background: rgba(200, 170, 110, 0.55); }
+.guide-dot.is-done { background: var(--accent-soft); }
 .guide-step-label {
   margin-left: auto;
-  font: 11px/1 var(--mono);
+  font: 12px/1 var(--sans);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -642,8 +633,8 @@ input[type="text"]:focus-visible {
   margin: 0 0 8px;
   font-family: var(--display);
   font-size: 17px;
-  font-weight: 600;
-  color: #F4E8CD;
+  font-weight: 400;
+  color: var(--ink);
 }
 .guide-step p {
   margin: 0 0 10px;
@@ -713,7 +704,7 @@ input[type="text"]:focus-visible {
   border: 1px solid var(--border);
   border-radius: 2px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .snapshot-badge.is-rollback { color: var(--accent); border-color: var(--accent); }

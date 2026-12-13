@@ -1,26 +1,11 @@
-:root {
-  --bg: #080D14;
-  --surface: #0F1722;
-  --surface-2: #14202D;
-  --ink: #EDE6D6;
-  --ink-2: #C2BCAF;
-  --muted: #929DAB;
-  --border: rgba(237, 230, 214, 0.14);
-  --border-strong: rgba(237, 230, 214, 0.26);
-  --control-border: rgba(237, 230, 214, 0.38);
-  --accent: #C8A96B;
-  --accent-hover: #D8BC82;
-  --accent-tint: rgba(200, 169, 107, 0.14);
-  --accent-border: rgba(200, 169, 107, 0.34);
-  --danger: #E08575;
-  --warning-bg: #2A2114;
-  --hairline: rgba(237, 230, 214, 0.08);
-  --overlay: rgba(2, 5, 9, 0.74);
-  --on-accent: #0B111A;
-  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
-  --sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-  color-scheme: dark;
-}
+/* Hallmark · checked: 2026-12-14 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 19 · structural: 0 printed · built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 24b · gallery chips align icons to the label face · the 12px snapshot stats keep their optical 5px gaps */
+/* Hallmark · dismissed 41 · text colour is inherited from the body ink token on the card and modal panel */
+/* Hallmark · dismissed 3 · the brass accent bar is the plate device repeated across this vault ledger */
+/* Hallmark · dismissed 29 · the egg overlay sits above the real gallery, so the blur is functional */
+/* Hallmark · answered F24 · the plate hairline and neutral shadow are one raised-brass-object device on the hero card */
+/* Structure only. Tokens live in theme.css. */
 
 .role-icon { display: block; flex: none; }
 
@@ -49,13 +34,15 @@
 }
 .skip-link:focus { transform: none; outline: 2px solid var(--ink); outline-offset: 2px; }
 html, body { overflow-x: clip; }
-body.modal-open { overflow: hidden; }
+body.modal-open { overflow: clip; }
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--hero-top) 0, var(--bg) 720px);
+  background-repeat: no-repeat;
   color: var(--ink);
-  font: 14px/1.5 var(--sans);
+  font: 15px/1.7 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -168,7 +155,7 @@ body {
   background-size: 260px;
   border: 1px solid var(--accent-border);
   border-radius: 14px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 18px 50px var(--plate-shadow);
 }
 .hero-card .card-title { font-size: 18px; margin-bottom: 10px; }
 .hero-card .hero-card-meta { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
@@ -268,7 +255,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: inset 0 1px 0 rgba(237, 230, 214, 0.04);
+  box-shadow: inset 0 1px 0 var(--bevel-soft);
   cursor: pointer;
   transition: border-color .15s ease, background-color .15s ease;
 }
@@ -359,7 +346,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 70px var(--panel-shadow);
 }
 .close {
   /* Sticky so the close target stays reachable while a long dialog scrolls. */
@@ -417,7 +404,12 @@ body {
 }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-.btn[aria-disabled="true"], .btn:disabled { opacity: .5; cursor: default; }
+.btn[aria-disabled="true"], .btn:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
 .btn-small { height: 30px; padding: 0 12px; font-size: 12px; }
 
 .upload-status { margin: 12px 0 0; font-size: 12px; color: var(--ink-2); }
@@ -492,8 +484,8 @@ body {
   white-space: nowrap;
 }
 .setting-label-raw {
-  font-family: var(--mono);
-  font-size: 10px;
+  font-family: var(--sans);
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.2;
   overflow: hidden;

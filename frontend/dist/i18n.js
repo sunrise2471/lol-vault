@@ -80,7 +80,7 @@
       },
       summary: { writes: "将写入", kept: "保留本机", skipped: "跳过" },
       footer: {
-        note: "非官方项目 · 写入前自动备份 · 运行时应用重启后生效",
+        note: "非官方项目，写入前自动备份，运行时应用重启后生效",
         dataDir: "数据目录",
         guide: "使用指南",
         schema: "结构检查",

@@ -217,7 +217,21 @@ func migrateLegacyDataDir(base string) error {
 	if entries, err := os.ReadDir(newDir); err == nil && len(entries) > 0 {
 		return nil
 	}
-	return copyTree(oldDir, newDir)
+	// Copy into a fresh sibling directory and rename it into place. A failed
+	// copy must not leave a half-filled LOLVault directory that a later launch
+	// would mistake for a completed migration and silently hide snapshots.
+	tmpDir, err := os.MkdirTemp(base, ".lolvault-migrate-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmpDir) // no-op after a successful rename
+	if err := copyTree(oldDir, tmpDir); err != nil {
+		return err
+	}
+	if err := os.Remove(newDir); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return os.Rename(tmpDir, newDir)
 }
 
 // copyTree copies regular files and directories. It skips anything that is

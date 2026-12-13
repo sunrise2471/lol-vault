@@ -41,6 +41,10 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 [InstallDelete]
 ; Remove the pre-rename executable from the shared install directory.
 Type: files; Name: "{app}\LoadoutVault.exe"
+; An in-place upgrade reuses the old Start Menu group (UsePreviousGroup), so
+; the old shortcut would be left pointing at the deleted exe.
+Type: files; Name: "{group}\LoadoutVault.lnk"
+Type: files; Name: "{autodesktop}\LoadoutVault.lnk"
 
 [Files]
 Source: "..\..\LOLVault.exe"; DestDir: "{app}"; Flags: ignoreversion

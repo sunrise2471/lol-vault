@@ -3,11 +3,11 @@
 ## 0.6.0 — 2026-12-13
 
 - **产品改名 LOLVault**：LoadoutVault 这个名字看不出和英雄联盟的关系，0.6.0 起统一改为 LOLVault。窗口标题、exe（`LOLVault.exe`）、安装包（`LOLVault-<版本>-Setup.exe` / `LOLVault-win64.zip`）、网站品牌与下载链接、README、使用说明同步；快照格式 `.lvs`、CLI 命令 `lvault` 与设置合并逻辑不变。
-- **旧数据自动迁移**：首次启动把 `%APPDATA%\LoadoutVault` 整树复制到 `%APPDATA%\LOLVault`。新目录已有内容时不覆盖；旧目录保留不删，确认新目录可用后可手动清理；迁移失败会继续使用旧目录，不会看起来像快照丢了。
-- **升级路径**：安装目录（`%LOCALAPPDATA%\Programs\LoadoutVault`）与 Inno `AppId` 刻意保留旧值，0.5.x 可直接覆盖升级；安装时清理旧的 `LoadoutVault.exe`。已发布版本（≤0.5.6）的自动更新按旧资产名 `LoadoutVault-<版本>-Setup.exe` 查找，0.6.0 起资产改名后会回退到发布页——手动安装一次 0.6.0 后，后续自动更新恢复。
+- **旧数据自动迁移**：首次启动把 `%APPDATA%\LoadoutVault` 整树复制到 `%APPDATA%\LOLVault`。新目录已有内容时不覆盖；旧目录保留不删，确认新目录可用后可手动清理；迁移失败会继续使用旧目录，不会看起来像快照丢了。复制先落到临时目录再原子改名，失败不会留下半成品新目录。
+- **升级路径**：安装目录（`%LOCALAPPDATA%\Programs\LoadoutVault`）与 Inno `AppId` 刻意保留旧值，0.5.x 可直接覆盖升级；安装时清理旧的 `LoadoutVault.exe` 与旧快捷方式。Release 同时上传旧名兼容副本 `LoadoutVault-0.6.0-Setup.exe`（与 `LOLVault-0.6.0-Setup.exe` 逐字节相同），站点 `dl/LoadoutVault-Setup.exe` 同步更新；≤0.5.6 客户端仍按旧名资产查找，可从站点或 GitHub 资产校验并自动升级。
 - **仓库与站点**：GitHub 仓库改名为 `sunrise2471/lol-vault`（旧地址由 GitHub 重定向）；站点域名保持 `loadout-vault.pages.dev`，Pages 项目名不变，旧链接继续可用。
 - **刻意保留的旧标识**：Go module `loadout-vault`、锁文件 `.loadoutvault.lock`、临时文件前缀、Wails 单实例锁、`.lvs` 扩展名、CLI `lvault`、安装目录与 Pages 项目名。这些是内部标识或外部固定地址，改动会破坏新旧版互斥、升级覆盖或旧链接。
-- **测试**：新增 `app_migrate_test.go`（复制、幂等、新目录优先、空目录迁移、失败回退、startup 接线）；`go test ./...` 与 `node --test tests/*.test.mjs` 全绿；版本资源 0.6.0。
+- **测试**：新增 `app_migrate_test.go`（复制、幂等、新目录优先、空目录迁移、回退路径、startup 接线）；`go test ./...` 与 `node --test tests/*.test.mjs` 全绿；版本资源 0.6.0。
 
 ## 0.5.6 — 2026-12-12
 

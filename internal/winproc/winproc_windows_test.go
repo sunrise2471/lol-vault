@@ -46,7 +46,7 @@ func TestParseTasklistReportsTruncatedOutput(t *testing.T) {
 
 func TestCheckClosedFailsClosedWhenTasklistFails(t *testing.T) {
 	old := tasklistCommand
-	tasklistCommand = "loadout-vault-tasklist-does-not-exist"
+	tasklistCommand = "lol-vault-tasklist-does-not-exist"
 	defer func() { tasklistCommand = old }()
 	if err := CheckClosed(); err == nil {
 		t.Fatal("CheckClosed treated an unknown process state as closed")

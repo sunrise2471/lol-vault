@@ -14,7 +14,7 @@ import (
 func testRelease() *update.Release {
 	return &update.Release{
 		Version:     "0.5.6",
-		URL:         "https://github.com/sunrise2471/loadout-vault/releases/tag/v0.5.6",
+		URL:         "https://github.com/sunrise2471/lol-vault/releases/tag/v0.5.6",
 		SetupURLs:   []string{update.SiteSetupURL},
 		SetupSHA256: strings.Repeat("a", 64),
 	}
@@ -93,7 +93,7 @@ func TestInstallUpdateStartsTheInstallerAndQuits(t *testing.T) {
 	app := NewApp()
 	app.installedCopy = func() bool { return true }
 	app.updateCheck = func(string) (*update.Release, error) { return testRelease(), nil }
-	installer := filepath.Join(t.TempDir(), "LoadoutVault-Setup.exe")
+	installer := filepath.Join(t.TempDir(), "LOLVault-Setup.exe")
 	app.updateDownload = func(context.Context, *update.Release, string) (string, error) {
 		return installer, nil
 	}

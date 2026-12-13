@@ -1,4 +1,4 @@
-// Loadout details for the desktop detail pane: keycaps for input.ini bindings,
+// LOLVault details for the desktop detail pane: keycaps for input.ini bindings,
 // two-cursor rulers for the 0-100 sliders, and the client state lamp.
 // Everything here reads values the plan already carries; nothing is invented.
 (() => {

@@ -116,7 +116,7 @@
 
   // The preview mock tracks the shipped desktop version. Keep it in one place
   // instead of letting a stale literal drift from main.go.
-  const PREVIEW_APP_VERSION = "0.5.6";
+  const PREVIEW_APP_VERSION = "0.6.0";
   const demoSnapshot = {
     name: "夜战 · 中单",
     account: "示例玩家#00001",
@@ -365,12 +365,12 @@
     PendingRecovery: async () => (new URLSearchParams(location.search).has("newer-broken")
       ? {
         found: true,
-        backupDir: "C:\\Users\\abc\\AppData\\Roaming\\LoadoutVault\\backups\\restore-20261206-010000-demo",
+        backupDir: "C:\\Users\\abc\\AppData\\Roaming\\LOLVault\\backups\\restore-20261206-010000-demo",
         startedAt: "2026-12-06T01:00:00Z",
         configDir: demoInstall.configDir,
         files: ["game.cfg"],
         newerInvalid: true,
-        newerInvalidDir: "C:\\Users\\abc\\AppData\\Roaming\\LoadoutVault\\backups\\restore-20261206-020000-broken",
+        newerInvalidDir: "C:\\Users\\abc\\AppData\\Roaming\\LOLVault\\backups\\restore-20261206-020000-broken",
         newerInvalidError: "读取写入记录失败",
       }
       : { found: false, backupDir: "", startedAt: "", files: [] }),
@@ -393,7 +393,7 @@
       return demoSchemaReport("");
     },
     OpenDataFolder: async () => {},
-    ExportSnapshot: async () => "C:\\Users\\abc\\Desktop\\LoadoutVault-分享快照.lvs",
+    ExportSnapshot: async () => "C:\\Users\\abc\\Desktop\\LOLVault-分享快照.lvs",
     ImportSnapshot: async () => {
       const copy = { ...demoSnapshot, path: "demo-import-" + (++demoSeq), name: "导入的快照" };
       demoSnapshots.unshift(copy);
@@ -431,7 +431,7 @@
     LocalState: async () => (new URLSearchParams(location.search).has("corrupt-shares")
       ? {
         sharesCorrupt: true,
-        sharesBackup: "C:\\Users\\abc\\AppData\\Roaming\\LoadoutVault\\shares.json.corrupt",
+        sharesBackup: "C:\\Users\\abc\\AppData\\Roaming\\LOLVault\\shares.json.corrupt",
       }
       : { sharesCorrupt: false, sharesBackup: "" }),
     DeleteSnapshot: async (path) => {
@@ -443,7 +443,7 @@
     Restore: async (_path, _includeHardware, _allowRunning, _planToken, _preApplyName) => {
       return {
         written: ["game.cfg", "PersistedSettings.json"],
-        backupDir: "C:\\Users\\abc\\AppData\\Roaming\\LoadoutVault\\backups\\20261203-1430",
+        backupDir: "C:\\Users\\abc\\AppData\\Roaming\\LOLVault\\backups\\20261203-1430",
         locked: demoInstall.locked,
         preApply: "demo-pre-apply",
         autoBackup: "demo-pre-apply",
@@ -559,7 +559,7 @@
     ["没有需要写入的项", "Nothing to write"],
     ["缺少计划标识", "Missing plan token; preview the plan again"],
     ["设置文件或快照在预览后发生了变化", "Settings or snapshot changed after the preview; preview again"],
-    ["另一个 LoadoutVault 进程正在读写设置", "Another LoadoutVault process is using the settings; try again later"],
+    ["另一个 LOLVault 进程正在读写设置", "Another LOLVault process is using the settings; try again later"],
     ["无法定位进程锁文件", "Could not locate the process lock file"],
     ["获取进程锁失败", "Could not acquire the process lock"],
     ["快照路径不在应用目录内", "Snapshot path is outside the app data folder"],
@@ -668,7 +668,8 @@
   }
 
   function displayName(name) {
-    return (name || "").replace(/^loadout-/, "");
+    // Snapshots created before the rename are still named "loadout-*".
+    return (name || "").replace(/^(?:lolvault|loadout)-/, "");
   }
 
   function isInvalidSnapshot(snapshot) {

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
 	"os/exec"
@@ -39,6 +40,10 @@ type App struct {
 	updateRun       func(path string) error
 	updateQuit      func()
 	installedCopy   func() bool
+	// legacyDataDir is set when the one-time migration from the pre-rename
+	// LoadoutVault directory failed. Keeping the old path means the library
+	// stays visible instead of looking empty.
+	legacyDataDir   bool
 	writing         atomic.Int32
 	updating        atomic.Bool
 	restoring       atomic.Bool
@@ -165,8 +170,19 @@ func NewApp() *App {
 	}
 }
 
+const (
+	appDataDirName       = "LOLVault"
+	legacyAppDataDirName = "LoadoutVault"
+)
+
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	if base, err := os.UserConfigDir(); err == nil && base != "" {
+		if err := migrateLegacyDataDir(base); err != nil {
+			a.legacyDataDir = true
+			a.logf("migrate %s: %v", legacyAppDataDirName, err)
+		}
+	}
 	_ = os.MkdirAll(a.snapshotsDir(), 0o755)
 }
 
@@ -175,7 +191,64 @@ func (a *App) appDataDir() string {
 	if err != nil || base == "" {
 		base = "."
 	}
-	return filepath.Join(base, "LoadoutVault")
+	name := appDataDirName
+	if a.legacyDataDir {
+		name = legacyAppDataDirName
+	}
+	return filepath.Join(base, name)
+}
+
+// migrateLegacyDataDir copies %APPDATA%\LoadoutVault into %APPDATA%\LOLVault
+// once, after the product rename. The old directory is left untouched so a
+// failed migration never loses snapshots. A new directory that already has
+// content is never overwritten: the newest state wins.
+func migrateLegacyDataDir(base string) error {
+	if base == "" {
+		return nil
+	}
+	oldDir := filepath.Join(base, legacyAppDataDirName)
+	if _, err := os.Stat(oldDir); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	newDir := filepath.Join(base, appDataDirName)
+	if entries, err := os.ReadDir(newDir); err == nil && len(entries) > 0 {
+		return nil
+	}
+	return copyTree(oldDir, newDir)
+}
+
+// copyTree copies regular files and directories. It skips anything that is
+// not a regular file (symlinks, devices) so a crafted directory cannot make
+// the app read outside the tree.
+func copyTree(src, dst string) error {
+	return filepath.WalkDir(src, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		if !d.Type().IsRegular() {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, data, info.Mode().Perm())
+	})
 }
 
 // logf appends one line to the GUI log. It never logs account names or setting
@@ -217,7 +290,7 @@ func (a *App) acquireInstallLock(inst InstallInfo) (func(), error) {
 	lock, err := lockfile.Acquire(lockfile.PathForConfigDir(inst.ConfigDir))
 	if err != nil {
 		if errors.Is(err, lockfile.ErrBusy) {
-			return nil, fmt.Errorf("另一个 LoadoutVault 进程正在读写设置，请稍后再试")
+			return nil, fmt.Errorf("另一个 LOLVault 进程正在读写设置，请稍后再试")
 		}
 		return nil, fmt.Errorf("获取进程锁失败：%w", err)
 	}
@@ -339,13 +412,15 @@ func isInstalledCopy() bool {
 	if base == "" {
 		return false
 	}
-	want := filepath.Join(base, "Programs", "LoadoutVault", "LoadoutVault.exe")
+	// The install directory keeps its pre-rename name so Inno Setup upgrades
+	// land in the same place; only the executable was renamed.
+	want := filepath.Join(base, "Programs", "LoadoutVault", "LOLVault.exe")
 	return strings.EqualFold(filepath.Clean(exe), filepath.Clean(want))
 }
 
 // updateReleasesPrefix is the only path this build may open in a browser.
 // Keep it in sync with update.RepoReleases and the site's download link.
-const updateReleasesPrefix = "/sunrise2471/loadout-vault/releases/"
+const updateReleasesPrefix = "/sunrise2471/lol-vault/releases/"
 
 // validUpdateURL reports whether raw points at this project's release pages.
 // The URL comes from the frontend, so parsing it is not optional: a plain
@@ -715,9 +790,9 @@ func (a *App) ExportSnapshot(path string) (string, error) {
 	share := sanitizeForShare(snap)
 	dest, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
 		Title:           "导出分享快照",
-		DefaultFilename: "LoadoutVault-" + safeFileStem(share.Manifest.Name) + ".lvs",
+		DefaultFilename: "LOLVault-" + safeFileStem(share.Manifest.Name) + ".lvs",
 		Filters: []runtime.FileFilter{
-			{DisplayName: "LoadoutVault 快照 (*.lvs)", Pattern: "*.lvs"},
+			{DisplayName: "LOLVault 快照 (*.lvs)", Pattern: "*.lvs"},
 		},
 	})
 	if err != nil || dest == "" {
@@ -737,7 +812,7 @@ func (a *App) ImportSnapshot() (SnapshotInfo, error) {
 	src, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
 		Title: "导入快照",
 		Filters: []runtime.FileFilter{
-			{DisplayName: "LoadoutVault 快照 (*.lvs)", Pattern: "*.lvs"},
+			{DisplayName: "LOLVault 快照 (*.lvs)", Pattern: "*.lvs"},
 		},
 	})
 	if err != nil || src == "" {
@@ -1412,8 +1487,11 @@ func snapshotInfoFromManifest(m *lolcfg.Manifest, path string) SnapshotInfo {
 	}
 }
 
+// fallbackSnapshotName strips the generated timestamp prefix. Snapshots written
+// before the rename start with "loadout-", so both prefixes are accepted.
 func fallbackSnapshotName(path string) string {
-	return strings.TrimPrefix(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)), "loadout-")
+	stem := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	return strings.TrimPrefix(strings.TrimPrefix(stem, "lolvault-"), "loadout-")
 }
 
 // cleanText drops control characters and caps the rune count. Both the display
@@ -1504,12 +1582,12 @@ func sanitizePlatform(platform string) string {
 func (a *App) newSnapshotPath() string {
 	now := time.Now()
 	for i := 0; i < 100; i++ {
-		path := filepath.Join(a.snapshotsDir(), "loadout-"+now.Format("20060102-150405")+fmt.Sprintf("-%09d", now.Nanosecond()+i)+".lvs")
+		path := filepath.Join(a.snapshotsDir(), "lolvault-"+now.Format("20060102-150405")+fmt.Sprintf("-%09d", now.Nanosecond()+i)+".lvs")
 		if _, err := os.Stat(path); os.IsNotExist(err) {
 			return path
 		}
 	}
-	return filepath.Join(a.snapshotsDir(), "loadout-"+now.Format("20060102-150405")+"-"+fmt.Sprint(now.UnixNano())+".lvs")
+	return filepath.Join(a.snapshotsDir(), "lolvault-"+now.Format("20060102-150405")+"-"+fmt.Sprint(now.UnixNano())+".lvs")
 }
 
 // ensureSnapshotPath keeps snapshot operations inside the app data directory.

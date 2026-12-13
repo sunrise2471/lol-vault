@@ -1,4 +1,4 @@
-LoadoutVault 使用说明
+LOLVault 使用说明
 =====================
 
 一个非官方的英雄联盟设置快照工具：把当前账号的游戏内设置存下来，换号、换机或重装后一键还原。
@@ -11,7 +11,7 @@ LoadoutVault 使用说明
 
 第一次使用
 ----------
-1. 登录你要保存设置的账号，打开 LoadoutVault。
+1. 登录你要保存设置的账号，打开 LOLVault。
    顶部会自动显示区服、大区、客户端版本和当前账号。
 2. 点左上角「新建快照」，名字默认是「配置 + 时间」，可以自己改，确认即可。
    顺手选一下常用位置，填一下鼠标 DPI 和型号（可选）：只做记录，方便别人参考，不会写进游戏。
@@ -34,9 +34,10 @@ LoadoutVault 使用说明
 
 - 不注入进程、不读游戏内存、不操作对局。
 - 每次写入前都会自动保存一份「应用前」快照（列表里带「回滚点」标记），写入前的原始文件另备份在：
-  %APPDATA%\LoadoutVault\backups
-- 快照保存在：%APPDATA%\LoadoutVault\snapshots
-  最近一次成功应用的快照和设置库撤回码记录在 %APPDATA%\LoadoutVault\state.json 与 shares.json。
+  %APPDATA%\LOLVault\backups
+- 快照保存在：%APPDATA%\LOLVault\snapshots
+  最近一次成功应用的快照和设置库撤回码记录在 %APPDATA%\LOLVault\state.json 与 shares.json。
+- 从旧版（LoadoutVault）升级时，%APPDATA%\LoadoutVault 会在首次启动时自动复制到新目录；旧目录保留不删，确认新目录可用后可手动清理。
 - 主界面右下角的「数据目录」可以直接打开这个文件夹。
 - 「回滚点」是本地快照：不会作为账号/最新快照的回退候选（刚回滚过时会被选中），也不会被「分享到设置库」上传；确认不需要后可以像普通快照一样删除。
 - 如果 shares.json 损坏，客户端会保留 shares.json.corrupt* 并在顶部提示；处理该文件前删除已上传快照，公开副本可能无法撤回。
@@ -55,8 +56,8 @@ LoadoutVault 使用说明
 
 卸载
 ----
-在 Windows「设置 → 应用」里找到 LoadoutVault 卸载即可。
-快照和备份保存在 %APPDATA%\LoadoutVault，卸载不会删除；要彻底清理时手动删除这个文件夹。
+在 Windows「设置 → 应用」里找到 LOLVault 卸载即可。
+快照和备份保存在 %APPDATA%\LOLVault，卸载不会删除；要彻底清理时手动删除这个文件夹。
 
 
 常见问题
@@ -82,7 +83,7 @@ LoadoutVault 使用说明
   打开状态栏「结构检查」。面板会对比当前安装与上次接受的基线，列出新增、删除、
   类型变化和文件变化；这些只是结构差异，不会读取或写入设置值。
   新增或删除键通常只需要重新生成快照，不需要更新客户端；如果出现改名、类型变化
-  或新增核心文件，旧快照可能只更新两边共有的键，等 LoadoutVault 更新后再处理。
+  或新增核心文件，旧快照可能只更新两边共有的键，等 LOLVault 更新后再处理。
   点「接受为新基线」记录新结构；基线按安装目录分别保存。
 
 Windows 提示「未知发布者」？
@@ -94,7 +95,7 @@ Windows 提示「未知发布者」？
 
 免责声明
 --------
-LoadoutVault 是非官方项目，与 Riot Games 无关，不代表 Riot Games 的观点。
+LOLVault 是非官方项目，与 Riot Games 无关，不代表 Riot Games 的观点。
 Riot Games 及相关名称是 Riot Games, Inc. 的商标。
 Riot Games 没有认可或赞助本项目。
 本项目采用 MIT 许可证。
@@ -102,7 +103,7 @@ Riot Games 没有认可或赞助本项目。
 
 English
 =======
-LoadoutVault is an unofficial League of Legends settings snapshot tool. Save the
+LOLVault is an unofficial League of Legends settings snapshot tool. Save the
 current account's in-game settings, then restore them after switching accounts,
 reinstalling or moving to another PC.
 
@@ -114,7 +115,7 @@ Requirements
 
 First run
 ---------
-1. Log in to the account you want to save, then open LoadoutVault.
+1. Log in to the account you want to save, then open LOLVault.
    The top bar shows the region, server, client version and current account.
 2. Click New snapshot in the top-left. The name defaults to "Profile + time" and
    can be edited; confirm it. Pick a role and optionally fill in mouse DPI and
@@ -143,10 +144,13 @@ It only reads and writes these files in the client's settings folder
 
 - No process injection, no game memory reads, no gameplay automation.
 - Every write saves a pre-apply snapshot in the library ("Rollback point") and
-  raw copies of the original files in %APPDATA%\LoadoutVault\backups.
-- Snapshots live in %APPDATA%\LoadoutVault\snapshots. The last successful apply
+  raw copies of the original files in %APPDATA%\LOLVault\backups.
+- Snapshots live in %APPDATA%\LOLVault\snapshots. The last successful apply
   and gallery revoke codes are kept in state.json and shares.json in the same
   folder.
+- Upgrading from the pre-rename build (LoadoutVault) copies
+  %APPDATA%\LoadoutVault into the new folder on first launch; the old folder is
+  left in place and can be deleted after checking the new one.
 - If shares.json is damaged, the app preserves shares.json.corrupt* and shows a
   banner; deleting an uploaded snapshot before handling that file may leave the
   public copy unrevocable.
@@ -173,7 +177,7 @@ Sharing
 Uninstall
 ---------
 Uninstall from Windows Settings -> Apps. Snapshots and backups stay in
-%APPDATA%\LoadoutVault; delete that folder manually to remove them completely.
+%APPDATA%\LOLVault; delete that folder manually to remove them completely.
 
 FAQ
 ---
@@ -201,7 +205,7 @@ Game update changed settings?
   changes; it never reads or writes setting values.
   Added or removed keys usually only need a fresh snapshot and no client
   update. Renames, type changes or new core files may mean an older snapshot
-  only updates the keys both sides share; wait for a LoadoutVault update.
+  only updates the keys both sides share; wait for a LOLVault update.
   Accept as baseline records the new structure for this install.
 
 Windows says "Unknown publisher"?
@@ -213,7 +217,7 @@ Resolution / window mode / frame cap didn't change?
 
 Disclaimer
 ----------
-LoadoutVault is not endorsed by Riot Games and does not reflect the views of Riot
+LOLVault is not endorsed by Riot Games and does not reflect the views of Riot
 Games or anyone involved in producing or managing Riot Games properties. Riot
 Games and all associated properties are trademarks or registered trademarks of
 Riot Games, Inc. Riot Games does not endorse or sponsor this project.

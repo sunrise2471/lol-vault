@@ -1,10 +1,10 @@
-# LoadoutVault
+# LOLVault
 
 **English** · [中文](README.zh-CN.md)
 
 An unofficial settings snapshot & profile manager for League of Legends (CN client first).
 
-LoadoutVault captures your in-game settings into a portable snapshot, previews every
+LOLVault captures your in-game settings into a portable snapshot, previews every
 change before writing, and restores them to another install or another account on the
 same machine — without touching the game process, memory, or match state.
 
@@ -12,12 +12,12 @@ same machine — without touching the game process, memory, or match state.
 
 ## Download & run
 
-- **Installer** (`LoadoutVault-Setup.exe`) — per-user install (no admin), Start Menu
+- **Installer** (`LOLVault-Setup.exe`) — per-user install (no admin), Start Menu
   shortcut, uninstall from Windows Settings. Download it from the
   [setting gallery](https://loadout-vault.pages.dev) (direct, recommended — no GitHub
-  round-trip); [Releases](https://github.com/sunrise2471/loadout-vault/releases/latest)
+  round-trip); [Releases](https://github.com/sunrise2471/lol-vault/releases/latest)
   keeps the version history and checksums.
-- **Portable** (`LoadoutVault-win64.zip`) — unzip and run `LoadoutVault.exe`; also on the
+- **Portable** (`LOLVault-win64.zip`) — unzip and run `LOLVault.exe`; also on the
   gallery home page.
 
 Requires Windows 10/11 x64 and the Microsoft Edge WebView2 runtime (preinstalled on
@@ -141,7 +141,7 @@ official Riot names; samples are small demo fixtures, not full player configs.
 
 ## Switching accounts
 
-1. Log in to the target account. Open LoadoutVault; the current account is detected
+1. Log in to the target account. Open LOLVault; the current account is detected
    and shown in the top bar.
 2. Select the snapshot you want and click Restore to this PC (it writes the local
    files the current account will adopt on the next restart).
@@ -173,13 +173,13 @@ go generate ./...
 
 # desktop app (the desktop,production tags are required; without them the
 # Wails runtime exits immediately)
-go build -tags "desktop,production" -ldflags "-H windowsgui" -o LoadoutVault.exe .
+go build -tags "desktop,production" -ldflags "-H windowsgui" -o LOLVault.exe .
 
 # Windows installer (requires Inno Setup 6)
-iscc build/windows/LoadoutVault.iss
+iscc build/windows/LOLVault.iss
 
 # portable zip
-# zip LoadoutVault.exe, docs/使用说明.txt, README.md, CHANGELOG.md,
+# zip LOLVault.exe, docs/使用说明.txt, README.md, CHANGELOG.md,
 #     docs/changelog-archive.md, docs/changelog-archive-0.3-0.4.md and LICENSE together
 
 # CLI
@@ -188,13 +188,13 @@ go run ./cmd/lvault detect
 
 ## Documentation
 
-- [Snapshot format (.lvs) v1](https://github.com/sunrise2471/loadout-vault/blob/main/docs/snapshot-format.en.md)
-- [Quick-start guide](https://github.com/sunrise2471/loadout-vault/blob/main/docs/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.txt) (Chinese + English)
-- [Gallery deployment](https://github.com/sunrise2471/loadout-vault/blob/main/docs/%E7%AB%99%E7%82%B9%E9%83%A8%E7%BD%B2.md) (Chinese; maintainer notes)
+- [Snapshot format (.lvs) v1](https://github.com/sunrise2471/lol-vault/blob/main/docs/snapshot-format.en.md)
+- [Quick-start guide](https://github.com/sunrise2471/lol-vault/blob/main/docs/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.txt) (Chinese + English)
+- [Gallery deployment](https://github.com/sunrise2471/lol-vault/blob/main/docs/%E7%AB%99%E7%82%B9%E9%83%A8%E7%BD%B2.md) (Chinese; maintainer notes)
 
 ## Disclaimer
 
-LoadoutVault isn't endorsed by Riot Games and doesn't reflect the views or opinions of
+LOLVault isn't endorsed by Riot Games and doesn't reflect the views or opinions of
 Riot Games or anyone officially involved in producing or managing Riot Games properties.
 Riot Games and all associated properties are trademarks or registered trademarks of Riot
 Games, Inc. Riot Games does not endorse or sponsor this project.

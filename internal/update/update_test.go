@@ -31,7 +31,7 @@ func serve(t *testing.T, status int, body string) {
 }
 
 func TestCheckReportsANewerRelease(t *testing.T) {
-	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/v0.1.1"}`)
+	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/v0.1.1"}`)
 	release, err := Check("0.1.0", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -42,14 +42,14 @@ func TestCheckReportsANewerRelease(t *testing.T) {
 	if release.Version != "0.1.1" {
 		t.Fatalf("version = %q", release.Version)
 	}
-	if release.URL != "https://github.com/sunrise2471/loadout-vault/releases/tag/v0.1.1" {
+	if release.URL != "https://github.com/sunrise2471/lol-vault/releases/tag/v0.1.1" {
 		t.Fatalf("url = %q", release.URL)
 	}
 }
 
 func TestCheckIgnoresSameOrOlderReleases(t *testing.T) {
 	for _, tag := range []string{"v0.1.0", "0.1.0", "v0.0.9"} {
-		serve(t, 200, `{"tag_name":"`+tag+`","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/x"}`)
+		serve(t, 200, `{"tag_name":"`+tag+`","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/x"}`)
 		release, err := Check("0.1.0", nil)
 		if err != nil {
 			t.Fatal(err)
@@ -61,7 +61,7 @@ func TestCheckIgnoresSameOrOlderReleases(t *testing.T) {
 }
 
 func TestCheckIgnoresUnparsableTags(t *testing.T) {
-	serve(t, 200, `{"tag_name":"nightly","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/nightly"}`)
+	serve(t, 200, `{"tag_name":"nightly","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/nightly"}`)
 	release, err := Check("0.1.0", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -98,8 +98,8 @@ func TestCheckFailsLoudlyOnlyToItsCaller(t *testing.T) {
 
 func TestCheckFindsTheSetupAssetAndDigest(t *testing.T) {
 	digest := strings.Repeat("a", 64)
-	asset := "https://github.com/sunrise2471/loadout-vault/releases/download/v0.1.1/LoadoutVault-0.1.1-Setup.exe"
-	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/v0.1.1","assets":[{"name":"LoadoutVault-0.1.1-Setup.exe","browser_download_url":"`+asset+`","digest":"sha256:`+digest+`"}]}`)
+	asset := "https://github.com/sunrise2471/lol-vault/releases/download/v0.1.1/LOLVault-0.1.1-Setup.exe"
+	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/v0.1.1","assets":[{"name":"LOLVault-0.1.1-Setup.exe","browser_download_url":"`+asset+`","digest":"sha256:`+digest+`"}]}`)
 	release, err := Check("0.1.0", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -122,7 +122,7 @@ func TestCheckFindsTheSetupAssetAndDigest(t *testing.T) {
 }
 
 func TestCheckWithoutASetupDigestOffersNoInstaller(t *testing.T) {
-	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/v0.1.1","assets":[{"name":"LoadoutVault-0.1.1-Setup.exe","browser_download_url":"https://github.com/sunrise2471/loadout-vault/releases/download/v0.1.1/LoadoutVault-0.1.1-Setup.exe"}]}`)
+	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/v0.1.1","assets":[{"name":"LOLVault-0.1.1-Setup.exe","browser_download_url":"https://github.com/sunrise2471/lol-vault/releases/download/v0.1.1/LOLVault-0.1.1-Setup.exe"}]}`)
 	release, err := Check("0.1.0", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -137,7 +137,7 @@ func TestCheckWithoutASetupDigestOffersNoInstaller(t *testing.T) {
 
 func TestCheckIgnoresAForeignSetupURLButKeepsTheSite(t *testing.T) {
 	digest := strings.Repeat("b", 64)
-	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/v0.1.1","assets":[{"name":"LoadoutVault-0.1.1-Setup.exe","browser_download_url":"https://evil.example/Setup.exe","digest":"sha256:`+digest+`"}]}`)
+	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/v0.1.1","assets":[{"name":"LOLVault-0.1.1-Setup.exe","browser_download_url":"https://evil.example/Setup.exe","digest":"sha256:`+digest+`"}]}`)
 	release, err := Check("0.1.0", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -178,7 +178,7 @@ func TestDownloadInstallerVerifiesAndWritesTheFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Base(path) != "LoadoutVault-Setup.exe" {
+	if filepath.Base(path) != "LOLVault-Setup.exe" {
 		t.Fatalf("installer path = %q", path)
 	}
 	got, err := os.ReadFile(path)
@@ -236,7 +236,7 @@ func TestDownloadInstallerRejectsAMismatchedHash(t *testing.T) {
 	if _, err := DownloadInstaller(context.Background(), release, dir, nil); err == nil {
 		t.Fatal("a mismatched hash was accepted")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "LoadoutVault-Setup.exe")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, "LOLVault-Setup.exe")); !os.IsNotExist(err) {
 		t.Fatalf("the unverified file was left behind: %v", err)
 	}
 }
@@ -265,7 +265,7 @@ func TestDownloadInstallerRejectsAnOversizedFile(t *testing.T) {
 	if _, err := DownloadInstaller(context.Background(), release, dir, nil); err == nil {
 		t.Fatal("an oversized installer was accepted")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "LoadoutVault-Setup.exe")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, "LOLVault-Setup.exe")); !os.IsNotExist(err) {
 		t.Fatalf("the oversized file was left behind: %v", err)
 	}
 }
@@ -280,7 +280,7 @@ func TestRunInstallerStartsASilentUpdate(t *testing.T) {
 		gotArgs = args
 		return nil
 	}
-	installer := filepath.Join(t.TempDir(), "LoadoutVault-Setup.exe")
+	installer := filepath.Join(t.TempDir(), "LOLVault-Setup.exe")
 	if err := RunInstaller(installer); err != nil {
 		t.Fatal(err)
 	}
@@ -331,7 +331,7 @@ func TestDownloadInstallerReportsEveryFailedSource(t *testing.T) {
 
 func TestCheckIgnoresASetupAssetForAnotherVersion(t *testing.T) {
 	digest := strings.Repeat("c", 64)
-	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/loadout-vault/releases/tag/v0.1.1","assets":[{"name":"LoadoutVault-0.1.0-Setup.exe","browser_download_url":"https://github.com/sunrise2471/loadout-vault/releases/download/v0.1.1/LoadoutVault-0.1.0-Setup.exe","digest":"sha256:`+digest+`"}]}`)
+	serve(t, 200, `{"tag_name":"v0.1.1","html_url":"https://github.com/sunrise2471/lol-vault/releases/tag/v0.1.1","assets":[{"name":"LOLVault-0.1.0-Setup.exe","browser_download_url":"https://github.com/sunrise2471/lol-vault/releases/download/v0.1.1/LOLVault-0.1.0-Setup.exe","digest":"sha256:`+digest+`"}]}`)
 	release, err := Check("0.1.0", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -349,8 +349,8 @@ func TestIsReleaseURL(t *testing.T) {
 		t.Fatal("project release URL was rejected")
 	}
 	for _, raw := range []string{
-		"https://evil.example/loadout-vault/releases/",
-		"https://github.com/sunrise2471/loadout-vault",
+		"https://evil.example/lol-vault/releases/",
+		"https://github.com/sunrise2471/lol-vault",
 		"javascript:alert(1)",
 		"",
 	} {

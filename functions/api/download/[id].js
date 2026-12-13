@@ -36,7 +36,7 @@ async function respond(context, includeBody) {
   // HEAD must advertise the same length as GET; the runtime body is empty but
   // the header is what clients inspect before downloading.
   headers.set("Content-Length", String(bytes.byteLength));
-  headers.set("Content-Disposition", `attachment; filename="loadout-${id}.lvs"`);
+  headers.set("Content-Disposition", `attachment; filename="lolvault-${id}.lvs"`);
   headers.set("Cache-Control", "public, max-age=3600");
   headers.set("X-Content-Type-Options", "nosniff");
   return new Response(includeBody ? new Uint8Array(bytes) : null, { headers });

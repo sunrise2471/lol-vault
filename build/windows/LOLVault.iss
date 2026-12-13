@@ -1,7 +1,7 @@
-#define MyAppName "LoadoutVault"
-#define MyAppVersion "0.5.6"
-#define MyAppPublisher "LoadoutVault contributors"
-#define MyAppExeName "LoadoutVault.exe"
+#define MyAppName "LOLVault"
+#define MyAppVersion "0.6.0"
+#define MyAppPublisher "LOLVault contributors"
+#define MyAppExeName "LOLVault.exe"
 
 [Setup]
 AppId={{B7E3B1C4-5A2D-4E8F-9C61-2F0A8D4B7C31}
@@ -10,12 +10,14 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppComments=英雄联盟设置快照工具（非官方）
-DefaultDirName={localappdata}\Programs\{#MyAppName}
+; The install directory keeps its pre-rename name so an in-place upgrade of
+; LoadoutVault lands in the same folder (Inno reuses the previous app dir).
+DefaultDirName={localappdata}\Programs\LoadoutVault
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\..\dist
-OutputBaseFilename=LoadoutVault-{#MyAppVersion}-Setup
+OutputBaseFilename=LOLVault-{#MyAppVersion}-Setup
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
@@ -25,7 +27,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=0.5.6.0
+VersionInfoVersion=0.6.0.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoDescription={#MyAppName} 安装程序
@@ -36,8 +38,12 @@ Name: "chinesesimplified"; MessagesFile: "{#SourcePath}\ChineseSimplified.isl"
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加任务："; Flags: unchecked
 
+[InstallDelete]
+; Remove the pre-rename executable from the shared install directory.
+Type: files; Name: "{app}\LoadoutVault.exe"
+
 [Files]
-Source: "..\..\LoadoutVault.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\LOLVault.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\docs\使用说明.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
@@ -64,7 +70,7 @@ begin
   if not HasWebView2() then
   begin
     MsgBox('未检测到 Microsoft Edge WebView2 运行时。' + #13#10 +
-           'LoadoutVault 需要它才能显示界面，请先安装：' + #13#10 +
+           'LOLVault 需要它才能显示界面，请先安装：' + #13#10 +
            'https://go.microsoft.com/fwlink/p/?LinkId=2124703', mbError, MB_OK);
     Abort;
   end;

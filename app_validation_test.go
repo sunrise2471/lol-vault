@@ -16,10 +16,10 @@ import (
 
 func TestValidUpdateURL(t *testing.T) {
 	valid := []string{
-		"https://github.com/sunrise2471/loadout-vault/releases/",
-		"https://github.com/sunrise2471/loadout-vault/releases/latest",
-		"https://github.com/sunrise2471/loadout-vault/releases/tag/v0.2.1",
-		"https://github.com/sunrise2471/loadout-vault/releases/download/v0.2.1/LoadoutVault-Setup.exe",
+		"https://github.com/sunrise2471/lol-vault/releases/",
+		"https://github.com/sunrise2471/lol-vault/releases/latest",
+		"https://github.com/sunrise2471/lol-vault/releases/tag/v0.2.1",
+		"https://github.com/sunrise2471/lol-vault/releases/download/v0.2.1/LOLVault-Setup.exe",
 	}
 	for _, raw := range valid {
 		if !validUpdateURL(raw) {
@@ -30,18 +30,18 @@ func TestValidUpdateURL(t *testing.T) {
 	invalid := []string{
 		"",
 		"not a url",
-		"http://github.com/sunrise2471/loadout-vault/releases/tag/v0.2.1",
-		"https://evil.example/sunrise2471/loadout-vault/releases/tag/v0.2.1",
-		"https://github.com.evil.example/sunrise2471/loadout-vault/releases/tag/v0.2.1",
-		"https://github.com@evil.example/sunrise2471/loadout-vault/releases/tag/v0.2.1",
-		"https://github.com:443/sunrise2471/loadout-vault/releases/tag/v0.2.1",
+		"http://github.com/sunrise2471/lol-vault/releases/tag/v0.2.1",
+		"https://evil.example/sunrise2471/lol-vault/releases/tag/v0.2.1",
+		"https://github.com.evil.example/sunrise2471/lol-vault/releases/tag/v0.2.1",
+		"https://github.com@evil.example/sunrise2471/lol-vault/releases/tag/v0.2.1",
+		"https://github.com:443/sunrise2471/lol-vault/releases/tag/v0.2.1",
 		"https://github.com/sunrise2471/other-project/releases/tag/v0.2.1",
-		"https://github.com/sunrise2471/loadout-vault/releases-archive/x",
-		"https://github.com/sunrise2471/loadout-vault/releases/../evil",
-		"https://github.com/sunrise2471/loadout-vault/releases/../../other/repo",
-		"https://github.com/sunrise2471/loadout-vault/releases/%2e%2e/evil",
-		"https://github.com/sunrise2471/loadout-vault/releases/%2F%2Fevil.example",
-		"https://github.com/sunrise2471/loadout-vault/releases/\\..\\..\\login",
+		"https://github.com/sunrise2471/lol-vault/releases-archive/x",
+		"https://github.com/sunrise2471/lol-vault/releases/../evil",
+		"https://github.com/sunrise2471/lol-vault/releases/../../other/repo",
+		"https://github.com/sunrise2471/lol-vault/releases/%2e%2e/evil",
+		"https://github.com/sunrise2471/lol-vault/releases/%2F%2Fevil.example",
+		"https://github.com/sunrise2471/lol-vault/releases/\\..\\..\\login",
 	}
 	for _, raw := range invalid {
 		if validUpdateURL(raw) {

@@ -7,7 +7,7 @@
   "RT_MANIFEST": {
     "#1": {
       "0409": {
-        "description": "LoadoutVault",
+        "description": "LOLVault",
         "execution-level": "as invoker",
         "dpi-awareness": "per monitor v2",
         "use-common-controls-v6": true,
@@ -19,18 +19,18 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "0.5.6.0",
-          "product_version": "0.5.6.0"
+          "file_version": "0.6.0.0",
+          "product_version": "0.6.0.0"
         },
         "info": {
           "0409": {
-            "FileDescription": "LoadoutVault settings snapshot tool",
-            "FileVersion": "0.5.6",
-            "InternalName": "LoadoutVault",
+            "FileDescription": "LOLVault settings snapshot tool",
+            "FileVersion": "0.6.0",
+            "InternalName": "LOLVault",
             "LegalCopyright": "MIT",
-            "OriginalFilename": "LoadoutVault.exe",
-            "ProductName": "LoadoutVault",
-            "ProductVersion": "0.5.6"
+            "OriginalFilename": "LOLVault.exe",
+            "ProductName": "LOLVault",
+            "ProductVersion": "0.6.0"
           }
         }
       }

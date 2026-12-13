@@ -11,7 +11,7 @@
       lang: { label: "语言" },
       runtime: {
         title: "桌面运行时未加载",
-        body: "请通过 LoadoutVault.exe 启动本程序；浏览器预览请加 ?preview=1。",
+        body: "请通过 LOLVault.exe 启动本程序；浏览器预览请加 ?preview=1。",
       },
       install: {
         detecting: "正在检测客户端",
@@ -110,7 +110,7 @@
         accept: "接受为新基线",
         accepted: "已接受为新基线",
         close: "关闭",
-        hint: "新增或删除键通常只需重新生成快照；改名、类型变化或新增核心文件可能需要更新 LoadoutVault。",
+        hint: "新增或删除键通常只需重新生成快照；改名、类型变化或新增核心文件可能需要更新 LOLVault。",
         more: "还有 {count} 项",
         error: "结构检查失败：{error}",
       },

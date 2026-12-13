@@ -2,6 +2,7 @@
 /site/dl/*
 !/site/dl/.gitkeep
 loadout-backups/
+lolvault-backups/
 *.exe
 *.exe~
 *.lvs

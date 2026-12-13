@@ -12,24 +12,24 @@ import (
 // the Windows resource file. 0.1.0 shipped with a stale exe version because one
 // of them lagged. This test fails instead of relying on a release checklist.
 func TestVersionResourcesMatchAppVersion(t *testing.T) {
-	iss, err := os.ReadFile("build/windows/LoadoutVault.iss")
+	iss, err := os.ReadFile("build/windows/LOLVault.iss")
 	if err != nil {
 		t.Fatal(err)
 	}
 	match := regexp.MustCompile(`(?m)^#define MyAppVersion "([^"]+)"`).FindSubmatch(iss)
 	if match == nil {
-		t.Fatal("LoadoutVault.iss: MyAppVersion not found")
+		t.Fatal("LOLVault.iss: MyAppVersion not found")
 	}
 	if got := string(match[1]); got != appVersion {
-		t.Errorf("LoadoutVault.iss MyAppVersion = %q, want %q", got, appVersion)
+		t.Errorf("LOLVault.iss MyAppVersion = %q, want %q", got, appVersion)
 	}
 	// The .iss may be checked out with CRLF on Windows; ignore the trailing CR.
 	match = regexp.MustCompile(`(?m)^VersionInfoVersion=([0-9.]+)\r?$`).FindSubmatch(iss)
 	if match == nil {
-		t.Fatal("LoadoutVault.iss: VersionInfoVersion not found")
+		t.Fatal("LOLVault.iss: VersionInfoVersion not found")
 	}
 	if got, want := string(match[1]), appVersion+".0"; got != want {
-		t.Errorf("LoadoutVault.iss VersionInfoVersion = %q, want %q", got, want)
+		t.Errorf("LOLVault.iss VersionInfoVersion = %q, want %q", got, want)
 	}
 
 	raw, err := os.ReadFile("build/windows/winres.json")

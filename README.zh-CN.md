@@ -1,17 +1,17 @@
-# LoadoutVault
+# LOLVault
 
 [English](README.md) · **中文**
 
 一个非官方的英雄联盟设置快照工具（国服优先）。
 
-LoadoutVault 把游戏内设置保存成可携带的快照，写入前逐键预览差异，并还原到另一套客户端或同一台机器上的另一个账号——不注入游戏进程、不读内存、不碰对局。
+LOLVault 把游戏内设置保存成可携带的快照，写入前逐键预览差异，并还原到另一套客户端或同一台机器上的另一个账号——不注入游戏进程、不读内存、不碰对局。
 
 > 项目还很早期，但桌面端已经可以日常使用。
 
 ## 下载与运行
 
-- **安装包**（`LoadoutVault-Setup.exe`）：当前用户安装，不需要管理员，带开始菜单快捷方式，可从 Windows 设置卸载。从[设置库首页](https://loadout-vault.pages.dev)直接下载（推荐，不依赖 GitHub）；[Releases](https://github.com/sunrise2471/loadout-vault/releases/latest) 保留版本记录与哈希。
-- **便携版**（`LoadoutVault-win64.zip`）：解压后直接运行 `LoadoutVault.exe`，同样可在设置库首页下载。
+- **安装包**（`LOLVault-Setup.exe`）：当前用户安装，不需要管理员，带开始菜单快捷方式，可从 Windows 设置卸载。从[设置库首页](https://loadout-vault.pages.dev)直接下载（推荐，不依赖 GitHub）；[Releases](https://github.com/sunrise2471/lol-vault/releases/latest) 保留版本记录与哈希。
+- **便携版**（`LOLVault-win64.zip`）：解压后直接运行 `LOLVault.exe`，同样可在设置库首页下载。
 
 需要 Windows 10/11 x64 和 Microsoft Edge WebView2 运行时（Windows 11 自带）。安装包里附中英双语 `使用说明.txt`。
 
@@ -78,7 +78,7 @@ python -m http.server 8786 --directory site
 
 ## 换号流程
 
-1. 登录目标账号，打开 LoadoutVault；顶部会显示当前账号。
+1. 登录目标账号，打开 LOLVault；顶部会显示当前账号。
 2. 选好快照，点「还原到本机」（写入当前账号下次启动时读取的本地文件）。
 3. 重启客户端（或等下一局/重连）。设置会立即写入，没有只读锁，所以之后在游戏里继续调整也会正常保存。写入前已保存回滚点；不满意可在结果里点「回滚到应用前」。
 
@@ -96,13 +96,13 @@ go install github.com/tc-hib/go-winres@latest
 go generate ./...
 
 # 桌面端（必须带 desktop,production 标签，否则 Wails 运行时立即退出）
-go build -tags "desktop,production" -ldflags "-H windowsgui" -o LoadoutVault.exe .
+go build -tags "desktop,production" -ldflags "-H windowsgui" -o LOLVault.exe .
 
 # Windows 安装包（需要 Inno Setup 6）
-iscc build/windows/LoadoutVault.iss
+iscc build/windows/LOLVault.iss
 
 # 便携版
-# 把 LoadoutVault.exe、docs/使用说明.txt、README.md、CHANGELOG.md、docs/changelog-archive.md、docs/changelog-archive-0.3-0.4.md 和 LICENSE 打进 zip
+# 把 LOLVault.exe、docs/使用说明.txt、README.md、CHANGELOG.md、docs/changelog-archive.md、docs/changelog-archive-0.3-0.4.md 和 LICENSE 打进 zip
 
 # CLI
 go run ./cmd/lvault detect
@@ -110,13 +110,13 @@ go run ./cmd/lvault detect
 
 ## 文档
 
-- [.lvs 快照格式（v1）](https://github.com/sunrise2471/loadout-vault/blob/main/docs/snapshot-format.md)
-- [使用说明](https://github.com/sunrise2471/loadout-vault/blob/main/docs/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.txt)（中英双语）
-- [设置库部署](https://github.com/sunrise2471/loadout-vault/blob/main/docs/%E7%AB%99%E7%82%B9%E9%83%A8%E7%BD%B2.md)（维护者）
+- [.lvs 快照格式（v1）](https://github.com/sunrise2471/lol-vault/blob/main/docs/snapshot-format.md)
+- [使用说明](https://github.com/sunrise2471/lol-vault/blob/main/docs/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.txt)（中英双语）
+- [设置库部署](https://github.com/sunrise2471/lol-vault/blob/main/docs/%E7%AB%99%E7%82%B9%E9%83%A8%E7%BD%B2.md)（维护者）
 
 ## 免责声明
 
-LoadoutVault 不是 Riot Games 官方项目，不代表 Riot Games 或其关联人员的观点。Riot Games 及相关名称是 Riot Games, Inc. 的商标。Riot Games 没有认可或赞助本项目。
+LOLVault 不是 Riot Games 官方项目，不代表 Riot Games 或其关联人员的观点。Riot Games 及相关名称是 Riot Games, Inc. 的商标。Riot Games 没有认可或赞助本项目。
 
 分路图标来自 Community Dragon 的 League of Legends 客户端素材，本地打包，权利归 Riot Games 所有，仅用于标识快照位置。
 

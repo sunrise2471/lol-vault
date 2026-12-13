@@ -44,7 +44,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, `LoadoutVault - settings snapshots for League of Legends (CN / international client)
+	fmt.Fprintln(os.Stderr, `LOLVault - settings snapshots for League of Legends (CN / international client)
 
 Usage:
   lvault detect
@@ -55,7 +55,7 @@ Usage:
   lvault diff     <file.lvs> [--dir <install|Game/Config|Config>] [--json]
 
 --dpi accepts 1-32000. --out refuses to overwrite an existing file unless
---force is given. restore --backup defaults to loadout-backups/<timestamp>.
+--force is given. restore --backup defaults to lolvault-backups/<timestamp>.
 schema and diff are read-only diagnostics: they print setting names and types,
 never setting values.`)
 }
@@ -148,7 +148,7 @@ func cmdSnapshot(args []string) {
 	}
 	name := *out
 	if name == "" {
-		name = "loadout-" + time.Now().Format("20060102-150405") + ".lvs"
+		name = "lolvault-" + time.Now().Format("20060102-150405") + ".lvs"
 	}
 	if err := checkSnapshotOutput(name, *force); err != nil {
 		fatal(err)
@@ -220,7 +220,7 @@ func cmdRestore(args []string) {
 	fs := flag.NewFlagSet("restore", flag.ExitOnError)
 	dir := fs.String("dir", "", "install root or Game/Config directory")
 	includeHardware := fs.Bool("include-hardware", false, "also migrate resolution/window/quality keys")
-	backupDir := fs.String("backup", "", "backup directory (default: loadout-backups/<timestamp>)")
+	backupDir := fs.String("backup", "", "backup directory (default: lolvault-backups/<timestamp>)")
 	yes := fs.Bool("yes", false, "actually write; without it this is a dry run")
 	ordered, err := reorderArgs(args, map[string]bool{"dir": true, "backup": true})
 	if err != nil {
@@ -253,7 +253,7 @@ func cmdRestore(args []string) {
 	}
 	backup := *backupDir
 	if backup == "" {
-		backup = filepath.Join("loadout-backups", time.Now().Format("20060102-150405"))
+		backup = filepath.Join("lolvault-backups", time.Now().Format("20060102-150405"))
 	}
 	result, err := lolcfg.ApplyPlan(plan, cfg, lolcfg.ApplyOptions{
 		BackupDir:    backup,
@@ -511,7 +511,7 @@ func lockInstance(configDir string) func() {
 	lock, err := lockfile.Acquire(lockfile.PathForConfigDir(configDir))
 	if err != nil {
 		if errors.Is(err, lockfile.ErrBusy) {
-			fatal(fmt.Errorf("another LoadoutVault process is using the settings; try again later"))
+			fatal(fmt.Errorf("another LOLVault process is using the settings; try again later"))
 		}
 		fatal(err)
 	}

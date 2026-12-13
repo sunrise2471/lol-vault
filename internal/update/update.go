@@ -23,12 +23,12 @@ import (
 
 // RepoReleases is the only release page this build may open. app.go and the
 // update check share it so a username change has one place to touch.
-const RepoReleases = "https://github.com/sunrise2471/loadout-vault/releases/"
+const RepoReleases = "https://github.com/sunrise2471/lol-vault/releases/"
 
 // SiteSetupURL is the fixed-name installer the gallery serves. It is the first
 // download source because the site is reachable from networks where github.com
 // is not; the SHA-256 still comes from the GitHub release metadata.
-const SiteSetupURL = "https://loadout-vault.pages.dev/dl/LoadoutVault-Setup.exe"
+const SiteSetupURL = "https://loadout-vault.pages.dev/dl/LOLVault-Setup.exe"
 
 // IsReleaseURL reports whether raw points into this project's release pages.
 func IsReleaseURL(raw string) bool {
@@ -36,7 +36,7 @@ func IsReleaseURL(raw string) bool {
 }
 
 // latestURL is a variable so tests can point it at a local server.
-var latestURL = "https://api.github.com/repos/sunrise2471/loadout-vault/releases/latest"
+var latestURL = "https://api.github.com/repos/sunrise2471/lol-vault/releases/latest"
 
 type Release struct {
 	Version string
@@ -67,7 +67,7 @@ func Check(current string, client *http.Client) (*Release, error) {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "LoadoutVault/"+current)
+	req.Header.Set("User-Agent", "LOLVault/"+current)
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -90,7 +90,7 @@ func Check(current string, client *http.Client) (*Release, error) {
 		url = RepoReleases + "latest"
 	}
 	release := &Release{Version: version, URL: url}
-	wantAsset := strings.ToLower("LoadoutVault-" + version + "-Setup.exe")
+	wantAsset := strings.ToLower("LOLVault-" + version + "-Setup.exe")
 	for _, asset := range body.Assets {
 		if strings.ToLower(asset.Name) != wantAsset {
 			continue
@@ -130,7 +130,7 @@ func validAssetURL(raw string) bool {
 	if u.RawQuery != "" || u.Fragment != "" {
 		return false
 	}
-	return strings.HasPrefix(u.Path, "/sunrise2471/loadout-vault/releases/download/")
+	return strings.HasPrefix(u.Path, "/sunrise2471/lol-vault/releases/download/")
 }
 
 // maxInstallerBytes is a variable so tests can exercise the cap without
@@ -212,7 +212,7 @@ func downloadOne(ctx context.Context, raw, wantSHA256, dir string, client *http.
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "LoadoutVault")
+	req.Header.Set("User-Agent", "LOLVault")
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err
@@ -224,7 +224,7 @@ func downloadOne(ctx context.Context, raw, wantSHA256, dir string, client *http.
 	if resp.ContentLength > maxInstallerBytes {
 		return "", fmt.Errorf("安装包过大")
 	}
-	path := filepath.Join(dir, "LoadoutVault-Setup.exe")
+	path := filepath.Join(dir, "LOLVault-Setup.exe")
 	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return "", err

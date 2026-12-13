@@ -13,14 +13,14 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
-const appVersion = "0.5.6"
+const appVersion = "0.6.0"
 
 //go:generate go-winres make --in build/windows/winres.json --arch amd64 --out rsrc
 
 func main() {
 	app := NewApp()
 	err := wails.Run(&options.App{
-		Title:            "LoadoutVault",
+		Title:            "LOLVault",
 		Width:            1120,
 		Height:           760,
 		MinWidth:         960,

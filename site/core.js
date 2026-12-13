@@ -72,7 +72,7 @@
       .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    return [...stem].slice(0, 40).join("") || "loadout";
+    return [...stem].slice(0, 40).join("") || "lolvault";
   }
 
   // Clipboard with a textarea fallback for older WebViews / non-secure dev

@@ -148,7 +148,7 @@
       download.href = url;
       const fileName = profile.file
         ? profile.file.split("/").pop()
-        : `loadout-${safeFileStem(displayTitle(profile) || profile.id)}.lvs`;
+        : `lolvault-${safeFileStem(displayTitle(profile) || profile.id)}.lvs`;
       download.setAttribute("download", fileName);
       download.removeAttribute("aria-disabled");
       download.textContent = t("detail.download");

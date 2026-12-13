@@ -7,7 +7,7 @@
       lang: { label: "Language" },
       runtime: {
         title: "Desktop runtime not loaded",
-        body: "Start the app through LoadoutVault.exe. For a browser preview, add ?preview=1.",
+        body: "Start the app through LOLVault.exe. For a browser preview, add ?preview=1.",
       },
       install: {
         detecting: "Detecting client",
@@ -106,7 +106,7 @@
         accept: "Accept as baseline",
         accepted: "Accepted as the new baseline",
         close: "Close",
-        hint: "Added or removed keys usually only need a fresh snapshot; renames, type changes or new core files may need a LoadoutVault update.",
+        hint: "Added or removed keys usually only need a fresh snapshot; renames, type changes or new core files may need a LOLVault update.",
         more: "{count} more",
         error: "Structure check failed: {error}",
       },

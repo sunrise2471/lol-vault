@@ -1,0 +1,12 @@
+{
+  "comment": "Shared .lvs sanitization contract. Read by both the Go and JS test suites so a rule changed on one side only fails immediately. Cases are limited to behavior both implementations currently agree on.",
+  "sanitizeName": [
+    { "name": "equal to account name", "input": "ABC#1234", "account": "ABC#1234", "id": "", "want": "分享快照" },
+    { "name": "long account name removed", "input": "Ranked ABC#1234", "account": "ABC#1234", "id": "", "want": "Ranked" },
+    { "name": "short account name replaces whole", "input": "ABC", "account": "AB", "id": "", "want": "分享快照" },
+    { "name": "account id removed", "input": "配置 123456", "account": "", "id": "123456", "want": "配置" },
+    { "name": "truncated to 40 runes", "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "account": "", "id": "", "want": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { "name": "control character stripped", "input": "中\u0000文", "account": "", "id": "", "want": "中文" },
+    { "name": "combining mark preserved verbatim", "input": "Cafe\u0301", "account": "", "id": "", "want": "Cafe\u0301" }
+  ]
+}

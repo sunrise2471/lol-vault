@@ -40,6 +40,7 @@
     closeDetail: () => Detail.close(),
   };
 
+  const data = window.LVData;
   const PAGE_SIZE = 60;
   const SEARCH_DELAY = 150;
   const state = {
@@ -64,23 +65,15 @@
   };
   let Upload = NO_OP;
   let Detail = NO_OP;
-  let sampleProfiles = [];
-  let uploadedProfiles = [];
   let i18n = null;
-  let updatedAt = "";
-  let samplesLoaded = false;
   let dataPending = true;
-  let uploadsFailed = false;
-  let uploadsComplete = false;
-  let uploadsPromise = null;
   let searchTimer = null;
   let pendingRole = "";
   let lastRender = { lang: "", profiles: [] };
 
-  function allProfiles() {
-    return [...uploadedProfiles, ...sampleProfiles];
-  }
-
+  const allProfiles = () => data.allProfiles();
+  const loadSamples = () => data.loadSamples();
+  const loadUploads = () => data.loadUploads();
   const syncUrl = () => url.sync();
 
   function roleUnclassified(profile) {
@@ -136,7 +129,7 @@
   function render() {
     if (dataPending) return;
     const all = allProfiles();
-    paintHero(sampleProfiles[0]);
+    paintHero(data.samples()[0]);
     const list = all.filter(matches);
     const grid = $("grid");
     const keepFocus = focusedCardId();
@@ -255,71 +248,8 @@
     refreshRoleChips();
   }
 
-  function fetchSignal() {
-    return typeof AbortSignal !== "undefined" && AbortSignal.timeout
-      ? AbortSignal.timeout(8000)
-      : undefined;
-  }
-
-  async function loadSamples() {
-    try {
-      const response = await fetch("data/settings.json", { cache: "no-store", signal: fetchSignal() });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
-      sampleProfiles = (data.profiles || []).map((profile) => ({ ...profile, source: "sample" }));
-      updatedAt = data.updatedAt || "";
-      samplesLoaded = true;
-    } catch {
-      sampleProfiles = [];
-    }
-    return samplesLoaded;
-  }
-
-  // One list request at a time; complete=false means a stale cursor or
-  // MAX_PAGES cut it short, so a deep link is not missing from a partial list.
-  const MAX_PAGES = 10;
-  function loadUploads() {
-    if (uploadsPromise) return uploadsPromise;
-    uploadsPromise = (async () => {
-      let complete = true;
-      try {
-        const items = [];
-        const seen = new Set();
-        let cursor = "";
-        for (let page = 0; page < MAX_PAGES; page += 1) {
-          const params = new URLSearchParams({ limit: "1000" });
-          if (cursor) params.set("cursor", cursor);
-          const response = await fetch(`api/snapshots?${params}`, { cache: "no-store", signal: fetchSignal() });
-          // Keep the pages already loaded when a cursor goes stale.
-          if (response.status === 400 && cursor) break;
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          const data = await response.json();
-          items.push(...(data.snapshots || []));
-          cursor = data.nextCursor || "";
-          if (!cursor || seen.has(cursor)) break;
-          seen.add(cursor);
-        }
-        if (cursor) complete = false;
-        items.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-        uploadedProfiles = items.map(toProfile);
-        uploadsFailed = false;
-        uploadsComplete = complete;
-        Upload.clearStatus("upload.unavailable");
-        return { ok: true, complete };
-      } catch {
-        // A transient failure must not replace a gallery already on screen.
-        uploadsFailed = true;
-        uploadsComplete = false;
-        if (!uploadedProfiles.length) Upload.setStatus("upload.unavailable", null, true);
-        return { ok: false, complete: false };
-      } finally {
-        uploadsPromise = null;
-      }
-    })();
-    return uploadsPromise;
-  }
-
   function renderUpdated() {
+    const updatedAt = data.updatedAt();
     $("updated").textContent = updatedAt ? t("footer.updated", { date: updatedAt }) : "";
   }
 
@@ -349,9 +279,9 @@
       setMeta();
       renderUpdated();
       refreshFilters();
-      paintHero(sampleProfiles[0], true);
+      paintHero(data.samples()[0], true);
       if (!dataPending) {
-        if (samplesLoaded || uploadedProfiles.length) render();
+        if (data.samplesLoaded() || data.uploads().length) render();
         else $("count").textContent = t("count.failed");
       }
       Upload.localize();
@@ -453,7 +383,7 @@
       onOpen() {
         url.lockScroll();
         // A failed list load disabled nothing: opening the modal retries it.
-        if (uploadsFailed) {
+        if (data.uploadsFailed()) {
           loadUploads().then(() => {
             refreshFilters();
             render();
@@ -461,32 +391,31 @@
         }
       },
       onClose: url.unlockScroll,
-      async onUploaded(data) {
+      async onUploaded(result) {
         // KV is eventually consistent: insert the uploaded profile now, then
         // refresh in the background to pick up server-side metadata.
         let local = null;
-        if (data && data.profile && data.id) {
+        if (result && result.profile && result.id) {
           local = toProfile({
-            ...data.profile,
-            id: data.id,
-            downloadUrl: `/api/download/${data.id}`,
+            ...result.profile,
+            id: result.id,
+            downloadUrl: `/api/download/${result.id}`,
           });
-          uploadedProfiles = [local, ...uploadedProfiles.filter((item) => item.id !== data.id)];
-          uploadsFailed = false;
+          data.addUpload(local);
           refreshFilters();
           render();
         }
         await loadUploads();
         // The refresh replaces the whole list; re-add the upload if KV has
         // not caught up yet.
-        if (local && !uploadedProfiles.some((item) => item.id === local.id)) {
-          uploadedProfiles = [local, ...uploadedProfiles];
+        if (local && !data.hasUpload(local.id)) {
+          data.addUpload(local);
         }
         refreshFilters();
         render();
       },
       onRevoked(id) {
-        uploadedProfiles = uploadedProfiles.filter((p) => p.id !== id);
+        data.removeUpload(id);
         render();
       },
     });
@@ -496,6 +425,10 @@
     Upload = window.LVUpload || NO_OP;
     Detail = window.LVDetail || NO_OP;
     i18n = window.LV_I18N || { "zh-CN": {} };
+    data.configure({
+      onSuccess: () => Upload.clearStatus("upload.unavailable"),
+      onFailure: (empty) => { if (empty) Upload.setStatus("upload.unavailable", null, true); },
+    });
     const saved = (() => { try { return localStorage.getItem("lv.lang"); } catch { return ""; } })();
     const nav = (navigator.language || "zh-CN").toLowerCase();
     state.lang = saved && i18n[saved] ? saved : (nav.startsWith("zh") ? "zh-CN" : "en");
@@ -515,9 +448,9 @@
       state,
       find: (id) => allProfiles().find((profile) => profile.id === id),
       ensureData: async () => {
-        if (!samplesLoaded) await loadSamples();
-        if (!uploadsComplete) await loadUploads();
-        return { samples: samplesLoaded, uploads: uploadsComplete };
+        if (!data.samplesLoaded()) await loadSamples();
+        if (!data.uploadsComplete()) await loadUploads();
+        return { samples: data.samplesLoaded(), uploads: data.uploadsComplete() };
       },
       replay: () => {
         clearTimeout(searchTimer);
@@ -552,12 +485,12 @@
     renderUpdated();
     refreshFilters();
     render();
-    if (!samplesLoaded && !uploadedProfiles.length) $("count").textContent = t("count.failed");
+    if (!data.samplesLoaded() && !data.uploads().length) $("count").textContent = t("count.failed");
     url.start();
     loadUploads().then(() => {
       refreshFilters();
       render();
-      if (!samplesLoaded && !uploadedProfiles.length) $("count").textContent = t("count.failed");
+      if (!data.samplesLoaded() && !data.uploads().length) $("count").textContent = t("count.failed");
     });
   }
 

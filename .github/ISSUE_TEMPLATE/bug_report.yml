@@ -1,0 +1,65 @@
+name: Bug 报告
+description: 快照、还原、迁移、更新或界面问题
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿贴账号名、`accountId`、完整 `.lvs` 文件或 `%APPDATA%\LOLVault` 目录。安全问题请按 [SECURITY.md](../SECURITY.md) 私密报告。
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 操作步骤、预期结果、实际结果；是否可复现
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 标题栏/关于页显示的版本
+    validations:
+      required: true
+
+  - type: dropdown
+    id: region
+    attributes:
+      label: 客户端
+      options:
+        - 国服（腾讯）
+        - 国际服（Riot）
+        - 不确定 / 两个都装了
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及功能
+      multiple: true
+      options:
+        - 快照
+        - 还原 / 回滚
+        - 跨账号 / 迁移
+        - 自动更新
+        - 安装检测
+        - 界面 / 设置库
+    validations:
+      required: true
+
+  - type: textarea
+    id: message
+    attributes:
+      label: 错误信息或恢复横幅
+      description: 原文即可；路径里有用户名的话先打码
+      render: text
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 已在客户端完全退出后重试过（还原类问题）
+        - label: 没有附上账号名、accountId 或完整快照文件
+          required: true
